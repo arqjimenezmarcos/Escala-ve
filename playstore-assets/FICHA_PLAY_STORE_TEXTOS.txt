@@ -1,0 +1,45 @@
+====================================================================
+FICHA DE GOOGLE PLAY STORE — TEXTOS LISTOS PARA COPIAR Y PEGAR
+====================================================================
+
+[NOMBRE DE LA APLICACIÓN] (29 / 30 caracteres máx.)
+ESCALA: Calculadora Casillero
+
+[DESCRIPCIÓN BREVE] (78 / 80 caracteres máx.)
+Calcula envíos aéreos y marítimos a Venezuela en USD y Bs. incluso sin señal.
+
+[CATEGORÍA RECOMENDADA EN PLAY CONSOLE]
+Aplicación -> Herramientas (Tools) o Productividad (Productivity)
+
+[ETIQUETAS SUGERIDAS]
+Calculadora, Herramientas, Productividad, Compras, Conversor de unidades
+
+[URL DE POLÍTICA DE PRIVACIDAD]
+https://arqjimenezmarcos.github.io/Escala-ve/privacy.html
+
+[DESCRIPCIÓN COMPLETA] (1.890 / 4.000 caracteres máx.)
+ESCALA es una calculadora logística rápida, privada y diseñada específicamente para estimar el costo total de tus compras internacionales y envíos por casillero hacia Venezuela en dólares (USD) y bolívares (Bs.).
+
+Planifica tus compras antes de pagar en tienda y conoce de antemano cuánto te costará el flete aéreo o marítimo, cómo influye el tamaño de la caja y cuánto puedes ahorrar consolidando varios artículos en un solo envío.
+
+FUNCIONES PRINCIPALES:
+
+• Cálculo integral de importación: Suma automáticamente el valor de compra en tienda, impuestos opcionales en EE. UU. (Sales Tax), cargos de manejo y el flete estimado hasta Venezuela.
+• Conversión dual USD y Bs.: Consulta referencias públicas actualizadas o ingresa tu propia tasa manual en segundos.
+• Reglas reales de casillero: Evalúa peso real (lb y kg), peso volumétrico por dimensiones (pulgadas o centímetros), pies cúbicos (ft³) para carga marítima y tarifas mínimas por guía.
+• Alerta de capacidad disponible: Descubre cuántas libras adicionales caben dentro de tu tarifa mínima sin pagar flete extra.
+• Comparador automático: Compara en una sola vista modalidades aéreas y marítimas ordenadas de menor a mayor costo.
+• Simulador de consolidado: Guarda varios productos y marca dos o más paquetes para comparar el costo de traerlos juntos frente a enviarlos por separado.
+• Funciona sin conexión (Offline): Tus tarifas personalizadas, paquetes guardados y la última tasa sincronizada permanecen disponibles en tu teléfono aunque no tengas señal.
+• Privacidad local: Sin creación de cuentas, sin anuncios intrusivos y sin recopilación de datos personales.
+
+AVISO DE INDEPENDENCIA:
+ESCALA es una herramienta calculadora independiente de uso personal y referencial. No posee afiliación comercial ni representa oficialmente a ninguna empresa de encomiendas, tienda en línea ni institución cambiaria o financiera. Las tarifas incluidas son perfiles editables que cada usuario puede ajustar según su proveedor y ciudad de destino.
+
+[NOTAS DE LA VERSIÓN — RELEASE NOTES (v2.1.0)]
+<es-419>
+• Lanzamiento de ESCALA v2.1 con arquitectura modular rápida y soporte completo sin conexión.
+• Nuevo simulador de paquetes consolidados y alerta de libras disponibles en tarifa mínima.
+• Comparador automático aéreo vs. marítimo y calibración libre de tarifas por sucursal.
+• Temas de alto contraste Obsidian OLED y Titanium Daylight para lectura bajo luz solar.
+</es-419>

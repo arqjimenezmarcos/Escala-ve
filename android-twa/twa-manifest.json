@@ -1,0 +1,40 @@
+{
+  "packageId": "io.github.arqjimenezmarcos.escala",
+  "host": "arqjimenezmarcos.github.io",
+  "name": "ESCALA: Calculadora Casillero",
+  "launcherName": "ESCALA",
+  "display": "standalone",
+  "themeColor": "#07090E",
+  "themeColorDark": "#07090E",
+  "navigationColor": "#07090E",
+  "navigationColorDark": "#07090E",
+  "navigationDividerColor": "#171D2B",
+  "navigationDividerColorDark": "#171D2B",
+  "backgroundColor": "#07090E",
+  "enableNotifications": false,
+  "startUrl": "/Escala-ve/index.html",
+  "iconUrl": "https://arqjimenezmarcos.github.io/Escala-ve/icons/icon-512.png",
+  "maskableIconUrl": "https://arqjimenezmarcos.github.io/Escala-ve/icons/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 250,
+  "signingKey": {
+    "path": "./escala-upload-key.keystore",
+    "alias": "escala-key"
+  },
+  "appVersionName": "2.1.0",
+  "appVersionCode": 210,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://arqjimenezmarcos.github.io/Escala-ve/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://arqjimenezmarcos.github.io/Escala-ve/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": []
+}

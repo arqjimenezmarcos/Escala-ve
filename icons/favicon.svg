@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="27" fill="#0D111A"/>
+  <rect x="1.5" y="1.5" width="117" height="117" rx="25.5" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="3"/>
+  <!-- Top Orange Isometric Lid -->
+  <polygon points="60,17 94,36.5 60,56 26,36.5" fill="#FF5A1F"/>
+  <polygon points="26,36.5 60,56 60,60 26,40.5" fill="#CC3E0E"/>
+  <polygon points="60,56 94,36.5 94,40.5 60,60" fill="#A83008"/>
+  <!-- Left Spine with Precision Vernier Ticks -->
+  <polygon points="26,45 57,63 57,103 26,85" fill="#CBD5E1"/>
+  <polygon points="31,52 52,64 52,96 31,84" fill="#181F2E"/>
+  <polygon points="31,61 42,67.5 42,70.5 31,64" fill="#E2E8F0"/>
+  <polygon points="31,71 46,79.5 46,83 31,74.5" fill="#FF5A1F"/>
+  <polygon points="31,81 42,87.5 42,90.5 31,84" fill="#E2E8F0"/>
+  <!-- Right Isometric E Monogram -->
+  <polygon points="60,63 69,57.8 69,97.8 60,103" fill="#F8FAFC"/>
+  <polygon points="69,57.8 94,43.4 94,52.4 69,66.8" fill="#F8FAFC"/>
+  <polygon points="69,73.5 89,62 89,70.5 69,82" fill="#FF5A1F"/>
+  <polygon points="69,88.8 94,74.4 94,83.4 69,97.8" fill="#E2E8F0"/>
+</svg>

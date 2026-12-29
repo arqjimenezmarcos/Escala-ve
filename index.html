@@ -1,2302 +1,454 @@
 <!DOCTYPE html>
 <html lang="es" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>ESCALA — Calculadora de Casillero · Venezuela</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ESCALA — Calculadora de Casillero e Importación VE</title>
+  <meta name="description" content="Calcula costos de envíos aéreos y marítimos a Venezuela en USD y Bs., compara casilleros y simula consolidados incluso sin conexión.">
+  <meta name="theme-color" content="#07090E">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ESCALA">
 
-  <!-- PWA & Native Mobile Meta -->
-  <meta name="theme-color" content="#090B10" id="metaThemeColor" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="ESCALA" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23090B10'/%3E%3Crect x='14' y='18' width='22' height='5.5' rx='2.75' fill='%23FF5A1F'/%3E%3Crect x='14' y='29.25' width='36' height='5.5' rx='2.75' fill='%23F8FAFC'/%3E%3Crect x='14' y='40.5' width='16' height='5.5' rx='2.75' fill='%23FF5A1F'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='42' fill='%23090B10'/%3E%3Crect x='40' y='50' width='64' height='15' rx='7.5' fill='%23FF5A1F'/%3E%3Crect x='40' y='82.5' width='100' height='15' rx='7.5' fill='%23F8FAFC'/%3E%3Crect x='40' y='115' width='46' height='15' rx='7.5' fill='%23FF5A1F'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 
-  <!-- Typography: Plus Jakarta Sans (UI) + JetBrains Mono (Numbers) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <style>
-    /* ==========================================================================
-       ESCALA DESIGN SYSTEM — OBSIDIAN DARK & TITANIUM DAYLIGHT
-       Zero Clutter · Zero Truncation on 360px · 100% Custom Vector Iconography
-       ========================================================================== */
-    :root,
-    [data-theme="dark"] {
-      --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --font-num: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-
-      --bg-app: #090B10;
-      --bg-surface: #121620;
-      --bg-inset: #191F2E;
-      --bg-elevated: #21293C;
-      --bg-nav: rgba(14, 18, 27, 0.94);
-
-      --text-primary: #F8FAFC;
-      --text-secondary: #94A3B8;
-      --text-muted: #64748B;
-
-      --border-hairline: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.16);
-
-      --accent: #FF5A1F;
-      --accent-hover: #FF6D38;
-      --accent-soft: rgba(255, 90, 31, 0.13);
-      --accent-border: rgba(255, 90, 31, 0.36);
-
-      --emerald: #10B981;
-      --emerald-soft: rgba(16, 185, 129, 0.12);
-      --emerald-border: rgba(16, 185, 129, 0.32);
-
-      --amber: #F59E0B;
-      --amber-soft: rgba(245, 158, 11, 0.12);
-      --amber-border: rgba(245, 158, 11, 0.32);
-
-      --danger: #EF4444;
-
-      --box-top: #2B354D;
-      --box-left: #1E2638;
-      --box-right: #151B28;
-      --box-stroke: rgba(248, 250, 252, 0.28);
-
-      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.28);
-      --shadow-pill: 0 2px 8px rgba(0, 0, 0, 0.35);
-      --shadow-cta: 0 6px 20px rgba(255, 90, 31, 0.32);
-    }
-
-    [data-theme="light"] {
-      --bg-app: #F2F5F9;
-      --bg-surface: #FFFFFF;
-      --bg-inset: #E8EEF5;
-      --bg-elevated: #FFFFFF;
-      --bg-nav: rgba(255, 255, 255, 0.95);
-
-      --text-primary: #0F172A;
-      --text-secondary: #475569;
-      --text-muted: #64748B;
-
-      --border-hairline: rgba(15, 23, 42, 0.08);
-      --border-strong: rgba(15, 23, 42, 0.16);
-
-      --accent: #EA580C;
-      --accent-hover: #D94E06;
-      --accent-soft: rgba(234, 88, 12, 0.10);
-      --accent-border: rgba(234, 88, 12, 0.30);
-
-      --emerald: #059669;
-      --emerald-soft: rgba(5, 150, 105, 0.10);
-      --emerald-border: rgba(5, 150, 105, 0.28);
-
-      --amber: #D97706;
-      --amber-soft: rgba(217, 119, 6, 0.10);
-      --amber-border: rgba(217, 119, 6, 0.28);
-
-      --danger: #DC2626;
-
-      --box-top: #E2E8F0;
-      --box-left: #CBD5E1;
-      --box-right: #94A3B8;
-      --box-stroke: rgba(15, 23, 42, 0.28);
-
-      --shadow-card: 0 4px 18px rgba(15, 23, 42, 0.05);
-      --shadow-pill: 0 2px 6px rgba(15, 23, 42, 0.09);
-      --shadow-cta: 0 6px 18px rgba(234, 88, 12, 0.26);
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html {
-      font-family: var(--font-ui);
-      -webkit-font-smoothing: antialiased;
-      text-size-adjust: 100%;
-    }
-
-    body {
-      margin: 0;
-      background-color: var(--bg-app);
-      color: var(--text-primary);
-      font-family: var(--font-ui);
-      min-height: 100dvh;
-      padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
-      overflow-x: hidden;
-      transition: background-color 0.18s ease, color 0.18s ease;
-    }
-
-    .num {
-      font-family: var(--font-num);
-      font-variant-numeric: tabular-nums;
-    }
-
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type="number"] { -moz-appearance: textfield; }
-
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* Views Switcher */
-    .app-view {
-      display: none;
-      animation: viewFade 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-    .app-view.active {
-      display: block;
-    }
-    @keyframes viewFade {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Cards & Containers */
-    .card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
-      border-radius: 20px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .inset-box {
-      background: var(--bg-inset);
-      border: 1px solid var(--border-hairline);
-      border-radius: 14px;
-    }
-
-    .section-eyebrow {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--text-secondary);
-    }
-
-    /* Top Bar Controls */
-    .top-bar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: var(--bg-nav);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border-hairline);
-      padding-top: calc(10px + env(safe-area-inset-top, 0px));
-      padding-bottom: 10px;
-    }
-
-    .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      border: 1px solid var(--border-hairline);
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      display: inline-grid;
-      place-items: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: border-color 0.15s ease, transform 0.1s ease;
-    }
-    .icon-btn:hover { border-color: var(--border-strong); }
-    .icon-btn:active { transform: scale(0.95); }
-
-    .live-rate-badge {
-      height: 38px;
-      padding: 0 11px;
-      border-radius: 12px;
-      border: 1px solid var(--border-hairline);
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      font-size: 0.78rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: border-color 0.15s ease;
-    }
-    .live-rate-badge:hover { border-color: var(--border-strong); }
-
-    /* Segmented Controls (Single-line labels, never wrap awkwardly) */
-    .seg-track {
-      background: var(--bg-inset);
-      border: 1px solid var(--border-hairline);
-      border-radius: 14px;
-      padding: 3px;
-      display: grid;
-      gap: 3px;
-    }
-
-    .seg-pill {
-      height: 42px;
-      padding: 0 8px;
-      border-radius: 11px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 0.83rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-    .seg-pill:hover { color: var(--text-primary); }
-    .seg-pill.active {
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-      border-color: var(--border-strong);
-      box-shadow: var(--shadow-pill);
-    }
-    .seg-pill.active svg {
-      color: var(--accent);
-    }
-
-    /* Quick Preset Chips (Custom SVG Icons) */
-    .preset-chip {
-      height: 38px;
-      padding: 0 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border-hairline);
-      background: var(--bg-inset);
-      color: var(--text-secondary);
-      font-size: 0.8rem;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      white-space: nowrap;
-      flex-shrink: 0;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .preset-chip:hover { color: var(--text-primary); border-color: var(--border-strong); }
-    .preset-chip.active {
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-      color: var(--text-primary);
-      font-weight: 700;
-    }
-    .preset-chip.active svg { color: var(--accent); }
-
-    /* Form Fields */
-    .field-shell {
-      height: 48px;
-      padding: 0 13px;
-      border-radius: 13px;
-      border: 1.5px solid var(--border-hairline);
-      background: var(--bg-inset);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
-    }
-    .field-shell:focus-within {
-      border-color: var(--accent);
-      background: var(--bg-surface);
-    }
-
-    .field-input {
-      width: 100%;
-      min-width: 0;
-      border: none;
-      outline: none;
-      background: transparent;
-      color: var(--text-primary);
-      font-size: 1rem;
-      font-weight: 700;
-    }
-    .field-input::placeholder {
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    /* Tactile 48px Weight Steppers */
-    .step-btn {
-      width: 48px;
-      height: 48px;
-      border-radius: 13px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-inset);
-      color: var(--text-primary);
-      display: inline-grid;
-      place-items: center;
-      flex-shrink: 0;
-      cursor: pointer;
-      user-select: none;
-      transition: transform 0.08s ease, border-color 0.15s ease;
-    }
-    .step-btn:hover { border-color: var(--accent); }
-    .step-btn:active { transform: scale(0.93); }
-
-    /* Inline Unit Toggle (lb | kg) */
-    .unit-pill {
-      display: inline-flex;
-      background: var(--bg-inset);
-      border: 1px solid var(--border-hairline);
-      border-radius: 10px;
-      padding: 2px;
-      gap: 2px;
-    }
-    .unit-pill button {
-      height: 28px;
-      padding: 0 9px;
-      border-radius: 8px;
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      font-family: var(--font-num);
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-    .unit-pill button.active {
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-      box-shadow: var(--shadow-pill);
-    }
-
-    /* Buttons (Primary CTA & Secondary) */
-    .btn-primary {
-      height: 48px;
-      padding: 0 18px;
-      border-radius: 14px;
-      border: none;
-      background: var(--accent);
-      color: #FFFFFF;
-      font-size: 0.92rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: var(--shadow-cta);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color 0.15s ease, transform 0.1s ease;
-    }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-primary:active { transform: scale(0.98); }
-
-    .btn-secondary {
-      height: 48px;
-      padding: 0 15px;
-      border-radius: 14px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-inset);
-      color: var(--text-primary);
-      font-size: 0.88rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: border-color 0.15s ease, transform 0.1s ease;
-    }
-    .btn-secondary:hover { border-color: var(--text-secondary); }
-    .btn-secondary:active { transform: scale(0.98); }
-
-    /* Elevated Result Hero Card */
-    .result-hero-card {
-      background: linear-gradient(180deg, var(--accent-soft) 0%, var(--bg-surface) 44%);
-      border: 1.5px solid var(--accent-border);
-      border-radius: 22px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .hero-usd {
-      font-size: clamp(1.95rem, 7.6vw, 2.55rem);
-      line-height: 1.05;
-      letter-spacing: -0.03em;
-    }
-
-    .hero-ves {
-      font-size: clamp(1.05rem, 4.2vw, 1.28rem);
-      line-height: 1.2;
-    }
-
-    /* Fixed Bottom Navigation Tab Bar */
-    .bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 50;
-      background: var(--bg-nav);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid var(--border-hairline);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
-
-    .nav-tab {
-      height: 62px;
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 0.72rem;
-      font-weight: 700;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      cursor: pointer;
-      position: relative;
-      transition: color 0.15s ease;
-    }
-    .nav-tab:hover { color: var(--text-primary); }
-    .nav-tab.active {
-      color: var(--accent);
-    }
-    .nav-tab.active::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      width: 28px;
-      height: 2.5px;
-      border-radius: 0 0 4px 4px;
-      background: var(--accent);
-    }
-
-    .saved-badge {
-      position: absolute;
-      top: 7px;
-      right: calc(50% - 20px);
-      min-width: 17px;
-      height: 17px;
-      padding: 0 4px;
-      border-radius: 999px;
-      background: var(--accent);
-      color: #FFFFFF;
-      font-family: var(--font-num);
-      font-size: 0.65rem;
-      font-weight: 700;
-      display: inline-grid;
-      place-items: center;
-    }
-
-    /* Live Dot & Spin */
-    .pulse-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: var(--emerald);
-      display: inline-block;
-      flex-shrink: 0;
-      animation: pulseAnim 2.2s infinite;
-    }
-    .pulse-dot.offline {
-      background: var(--amber);
-      animation: none;
-    }
-    @keyframes pulseAnim {
-      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
-      70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-    }
-
-    @keyframes spinAnim {
-      to { transform: rotate(360deg); }
-    }
-    .spinning svg { animation: spinAnim 0.75s linear infinite; }
-
-    /* Accordion */
-    .accordion-body {
-      display: none;
-    }
-    .accordion-body.open {
-      display: block;
-    }
-    .chevron-rot {
-      transition: transform 0.2s ease;
-    }
-    .chevron-rot.open {
-      transform: rotate(180deg);
-    }
-
-    /* Toast & Modal */
-    .toast-pill {
-      position: fixed;
-      bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-      left: 50%;
-      transform: translate(-50%, 14px);
-      z-index: 90;
-      background: var(--text-primary);
-      color: var(--bg-app);
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.18s ease, transform 0.2s ease;
-      max-width: 90vw;
-      text-align: center;
-      white-space: nowrap;
-    }
-    .toast-pill.show {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      background: rgba(0, 0, 0, 0.62);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-    }
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    @media all and (display-mode: standalone) {
-      #btnInstallPwa { display: none !important; }
-    }
-  </style>
+  <link rel="stylesheet" href="./css/styles.css">
 </head>
-
 <body>
-  <!-- Toast Feedback -->
-  <div id="toastPill" class="toast-pill" role="status" aria-live="polite">Listo</div>
-
-  <!-- ========================================================================
-       MINIMAL TOP APP BAR (ZERO TRUNCATION ON 360PX)
-       ======================================================================== -->
-  <header class="top-bar">
-    <div class="max-w-xl mx-auto px-4 flex items-center justify-between gap-2">
-      <!-- Brand Emblem + ESCALA Wordmark -->
-      <div class="flex items-center gap-2.5 shrink-0">
-        <div class="w-9 h-9 rounded-xl flex items-center justify-center"
-             style="background: var(--bg-surface); border: 1px solid var(--border-strong);">
-          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <rect x="2.5" y="3.5" width="9" height="2.6" rx="1.3" fill="var(--accent)" />
-            <rect x="2.5" y="8.7" width="15" height="2.6" rx="1.3" fill="var(--text-primary)" />
-            <rect x="2.5" y="13.9" width="6.5" height="2.6" rx="1.3" fill="var(--accent)" />
-          </svg>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icons/favicon.svg" alt="ESCALA Logo" class="brand-mark" width="38" height="38">
+        <div class="brand-copy">
+          <h1 class="brand-title">ESCALA</h1>
+          <span class="brand-sub">Logística Personal · Venezuela</span>
         </div>
-        <span class="text-base font-extrabold tracking-tight">ESCALA</span>
       </div>
-
-      <!-- Right Compact Actions: Live Rate Badge + PWA Install + Theme Toggle -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" id="btnTopRateBadge" class="live-rate-badge" title="Actualizar tasa BCV en vivo">
-          <span id="topPulseDot" class="pulse-dot"></span>
-          <span id="topRateText" class="num">BCV · 950,05</span>
+      <div class="topbar-actions">
+        <button type="button" id="btnInstallApp" class="install-pill" aria-label="Instalar aplicación">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
+          Instalar
         </button>
-
-        <button type="button" id="btnInstallPwa" class="icon-btn" aria-label="Instalar aplicación" title="Instalar aplicación">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3v12m0 0l-4-4m4 4l4-4" />
-            <path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
-          </svg>
-        </button>
-
-        <button type="button" id="btnThemeToggle" class="icon-btn" aria-label="Cambiar tema" title="Modo oscuro / claro">
-          <svg id="iconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2.5 12h2M19.5 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-          </svg>
-          <svg id="iconMoon" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20.5 14.5A8.5 8.5 0 019.5 3.5a8.5 8.5 0 1011 11z" />
+        <button type="button" id="btnThemeToggle" class="icon-btn" aria-label="Cambiar tema claro u oscuro">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4.2"/>
+            <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>
           </svg>
         </button>
       </div>
+    </header>
+
+    <!-- Offline Resilience Notice -->
+    <div id="offlineBanner" class="offline-banner" role="status">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>
+      </svg>
+      <span>Modo sin conexión activo · Operando con tarifas y tasas guardadas</span>
     </div>
-  </header>
 
-  <!-- ========================================================================
-       MAIN CONTAINER (4 SEPARATE VIEWS — ZERO SCROLL FATIGUE)
-       ======================================================================== -->
-  <main class="max-w-xl mx-auto px-4 pt-4 pb-6">
-
-    <!-- ======================================================================
-         VIEW 1: CALCULAR (FOCUSED, EFFORTLESS 3-STEP CALCULATOR)
-         ====================================================================== -->
-    <section id="view-calcular" class="app-view active" aria-label="Calculadora de importación">
-      <div class="flex flex-col gap-3.5">
-
-        <!-- SECTION A: TASA DE CAMBIO (COMPACT, NON-REDUNDANT) -->
-        <div class="card p-4">
-          <div class="flex items-center justify-between gap-2 mb-2.5">
-            <span class="section-eyebrow">Tasa de cambio</span>
-            <span id="fxGapPill" class="num text-[11px] font-semibold px-2 py-0.5 rounded-md"
-                  style="background: var(--bg-inset); color: var(--text-secondary);">
-              Brecha P2P: +15.9%
-            </span>
-          </div>
-
-          <!-- 3-Option Clean Segmented Control (Short labels only — never wraps) -->
-          <div class="seg-track grid-cols-3" role="radiogroup" aria-label="Fuente de tasa">
-            <button type="button" class="seg-pill active" data-fxmode="bcv">BCV Oficial</button>
-            <button type="button" class="seg-pill" data-fxmode="p2p">USDT P2P</button>
-            <button type="button" class="seg-pill" data-fxmode="manual">Manual</button>
-          </div>
-
-          <!-- Single Clean Active Rate Row (Never duplicates numbers) -->
-          <div class="mt-2.5 flex items-center justify-between gap-2">
-            <div class="field-shell flex-1" style="height: 44px;">
-              <span class="text-xs font-semibold whitespace-nowrap" style="color: var(--text-secondary);">1 USD = Bs.</span>
-              <input id="inpActiveRate" type="number" inputmode="decimal" step="0.01" min="0.01"
-                     class="field-input num text-right text-base" value="950.05" readonly
-                     aria-label="Valor de la tasa activa en bolívares" />
-            </div>
-
-            <button type="button" id="btnSyncFx" class="icon-btn" style="width: 44px; height: 44px; border-radius: 13px;"
-                    title="Sincronizar tasas BCV y P2P" aria-label="Sincronizar tasas">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 12a9 9 0 00-9-9 9.75 9.75 0 00-6.74 2.74L3 8" />
-                <path d="M3 3v5h5" />
-                <path d="M3 12a9 9 0 009 9 9.75 9.75 0 006.74-2.74L21 16" />
-                <path d="M16 16h5v5" />
-              </svg>
-            </button>
-          </div>
-
-          <div class="mt-2 flex items-center justify-between text-[11px]" style="color: var(--text-muted);">
-            <span id="fxStatusCaption">Sincronizando tasa oficial...</span>
-            <span id="fxEditHint">Solo lectura (BCV)</span>
-          </div>
+    <!-- =========================================================
+         TAB 1: CALCULAR (MAIN VIEW)
+         ========================================================= -->
+    <main id="view-calc" class="tab-view active">
+      <!-- Exchange Rate Selector -->
+      <section class="card" aria-label="Tasa de cambio">
+        <div class="segmented" role="tablist">
+          <button type="button" class="seg-btn active" data-rate-mode="bcv">
+            <span>BCV Oficial</span>
+            <span class="seg-sub" id="segBcvVal">Bs. --</span>
+          </button>
+          <button type="button" class="seg-btn" data-rate-mode="paralelo">
+            <span>Referencia</span>
+            <span class="seg-sub" id="segParVal">Bs. --</span>
+          </button>
+          <button type="button" class="seg-btn" data-rate-mode="manual">
+            <span>Manual</span>
+            <span class="seg-sub">Editar Bs.</span>
+          </button>
         </div>
 
-        <!-- SECTION B: ARTÍCULO & PESO -->
-        <div class="card p-4">
-          <div class="flex items-center justify-between gap-2 mb-2.5">
-            <span class="section-eyebrow">Artículo y peso</span>
-            <span id="weightDualHint" class="num text-xs font-semibold" style="color: var(--text-secondary);">
-              3.00 lb · 1.36 kg
-            </span>
-          </div>
-
-          <!-- Custom SVG Quick Template Chips (NO EMOJIS) -->
-          <div id="presetStrip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-3"
-               style="border-bottom: 1px solid var(--border-hairline);">
-            <button type="button" class="preset-chip active" data-preset="amazon">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16Z" />
-                <path d="M3.3 7l8.7 5 8.7-5M12 22V12" />
-              </svg>
-              <span>Amazon ($93.57 · 3 lb)</span>
-            </button>
-
-            <button type="button" class="preset-chip" data-preset="phone">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="6" y="2" width="12" height="20" rx="2.5" />
-                <path d="M11 18h2" />
-              </svg>
-              <span>Teléfono (1.5 lb)</span>
-            </button>
-
-            <button type="button" class="preset-chip" data-preset="laptop">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="12" rx="2" />
-                <path d="M2 20h20" />
-              </svg>
-              <span>Laptop (5.5 lb)</span>
-            </button>
-
-            <button type="button" class="preset-chip" data-preset="shoes">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 15.5V18a1 1 0 001 1h16a1 1 0 001-1v-2c0-1.7-1.3-3-3-3h-3.5L11 8.5H7.5L6 12.5c-1.7.4-3 1.5-3 3Z" />
-              </svg>
-              <span>Zapatos (2.5 lb)</span>
-            </button>
-          </div>
-
-          <!-- Purchase Price + Optional Short Name -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
-            <div>
-              <label for="inpStorePrice" class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);">
-                Precio de compra (USD)
-              </label>
-              <div class="field-shell">
-                <span class="num text-base font-bold" style="color: var(--accent);">$</span>
-                <input id="inpStorePrice" type="number" inputmode="decimal" step="0.01" min="0"
-                       class="field-input num text-lg" value="93.57" placeholder="0.00" />
-                <span class="text-[11px] font-bold" style="color: var(--text-muted);">USD</span>
-              </div>
-            </div>
-
-            <div>
-              <label for="inpProductName" class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);">
-                Etiqueta <span class="font-normal" style="color: var(--text-muted);">(opcional)</span>
-              </label>
-              <div class="field-shell">
-                <input id="inpProductName" type="text" maxlength="40"
-                       class="field-input text-sm font-semibold" value="Pedido Amazon" placeholder="Ej. Mini PC, Zapatos..." />
-              </div>
+        <div class="rate-row">
+          <div class="rate-info">
+            <div class="rate-status">
+              <span id="rateStatusDot" class="status-dot"></span>
+              <span id="rateStatusText">Sincronizando tasa...</span>
             </div>
           </div>
+          <div class="rate-value-wrap">
+            <span style="font-size:0.75rem;color:var(--text-muted);font-weight:700;">Bs.</span>
+            <input type="number" id="activeRateInput" class="rate-input" step="0.01" min="0.01" inputmode="decimal" aria-label="Tasa activa en bolívares">
+            <button type="button" id="btnRefreshRate" class="refresh-btn" aria-label="Actualizar tasas">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
 
-          <!-- Ergonomic Weight Stepper + Inline lb|kg Toggle -->
+      <!-- Courier & Modality Selector -->
+      <section class="card" aria-label="Selección de casillero">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.9"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>
+            Casillero y Modalidad
+          </h2>
+          <span class="card-badge">Perfiles editables</span>
+        </div>
+
+        <div class="segmented" style="margin-bottom:8px;">
+          <button type="button" class="seg-btn active" data-courier="perla">
+            <span>Perla Cargo</span>
+            <span class="seg-sub">$7.50/lb</span>
+          </button>
+          <button type="button" class="seg-btn" data-courier="zoom">
+            <span>Zoom</span>
+            <span class="seg-sub">$8.50/lb</span>
+          </button>
+          <button type="button" class="seg-btn" data-courier="custom">
+            <span>Propio</span>
+            <span class="seg-sub">$7.00/lb</span>
+          </button>
+        </div>
+
+        <div class="segmented">
+          <button type="button" class="seg-btn active" data-modality="air">
+            <span>Aéreo Express</span>
+          </button>
+          <button type="button" class="seg-btn" data-modality="sea">
+            <span>Marítimo (ft³)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Package Data Card -->
+      <section class="card" aria-label="Datos de compra y paquete">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.9"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
+            Datos del Paquete
+          </h2>
+          <span class="card-badge">Plantillas rápidas</span>
+        </div>
+
+        <div id="presetChips" class="chips-scroll"></div>
+
+        <div class="field-grid">
           <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label for="inpWeight" class="text-xs font-semibold" style="color: var(--text-secondary);">
-                Peso del paquete
-              </label>
-              <div class="unit-pill" role="group" aria-label="Unidad de peso">
-                <button type="button" id="btnUnitLb" class="active">lb</button>
-                <button type="button" id="btnUnitKg">kg</button>
-              </div>
+            <div class="field-label">
+              <label for="inputStorePrice">Precio de compra en tienda (USD)</label>
             </div>
-
-            <div class="flex items-center gap-2">
-              <button type="button" id="btnWeightMinus" class="step-btn" aria-label="Disminuir peso">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                  <path d="M5 12h14" />
-                </svg>
-              </button>
-
-              <div class="field-shell flex-1 justify-center">
-                <input id="inpWeight" type="number" inputmode="decimal" step="0.1" min="0.1"
-                       class="field-input num text-center text-lg" value="3.00" />
-                <span id="lblWeightUnit" class="num text-xs font-bold" style="color: var(--text-muted);">lb</span>
-              </div>
-
-              <button type="button" id="btnWeightPlus" class="step-btn" aria-label="Aumentar peso">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-              </button>
+            <div class="input-box">
+              <span class="input-prefix">$</span>
+              <input type="number" id="inputStorePrice" step="0.01" min="0" inputmode="decimal" value="93.57">
+              <span style="font-size:0.75rem;color:var(--text-muted);font-weight:700;">USD</span>
             </div>
           </div>
 
-          <!-- COLLAPSIBLE OPTIONAL ACCORDION: MEDIDAS DE CAJA (COLLAPSED BY DEFAULT) -->
-          <div class="mt-3 pt-3" style="border-top: 1px solid var(--border-hairline);">
-            <button type="button" id="btnToggleBoxAcc"
-                    class="w-full flex items-center justify-between gap-2 py-1 text-left cursor-pointer"
-                    style="background: transparent; border: none; color: var(--text-secondary);"
-                    aria-expanded="false" aria-controls="boxAccordionBody">
-              <span class="flex items-center gap-2 text-xs font-bold">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16Z" />
-                  <path d="M3.3 7l8.7 5 8.7-5M12 22V12" />
-                </svg>
-                <span>Medidas de caja (opcional · peso volumétrico)</span>
+          <div>
+            <div class="field-label">
+              <label for="inputWeight">Peso estimado del paquete</label>
+              <span id="weightEquivLabel" style="font-family:var(--font-mono);font-size:0.73rem;">Equivale a 1.36 kg</span>
+            </div>
+            <div class="stepper-row">
+              <button type="button" id="btnWeightMinus" class="step-btn" aria-label="Restar peso">−</button>
+              <div class="input-box">
+                <input type="number" id="inputWeight" step="0.1" min="0.1" inputmode="decimal" value="3">
+              </div>
+              <button type="button" id="btnWeightPlus" class="step-btn" aria-label="Sumar peso">+</button>
+              <button type="button" id="btnWeightUnit" class="unit-toggle" aria-label="Cambiar unidad entre libras y kilos">LB</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="field-label">
+              <label for="inputItemTitle">Descripción (opcional, para guardar/compartir)</label>
+            </div>
+            <div class="input-box" style="height:44px;">
+              <input type="text" id="inputItemTitle" class="text-font" maxlength="60" placeholder="Ej. Mini PC Amazon">
+            </div>
+          </div>
+
+          <!-- Optional Collapsible Box Dimensions & Tax -->
+          <div>
+            <button type="button" id="btnDimsAccordion" class="accordion-trigger" aria-expanded="false">
+              <span style="display:inline-flex;align-items:center;gap:7px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/></svg>
+                Medidas de caja e impuestos EE. UU. (opcional)
               </span>
-              <span class="flex items-center gap-1.5">
-                <span id="boxSummaryTag" class="num text-[11px] font-semibold" style="color: var(--text-muted);">7×7×4"</span>
-                <svg id="boxAccChevron" class="chevron-rot" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M6 9l6 6 6-6" />
-                </svg>
-              </span>
+              <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
             </button>
 
-            <div id="boxAccordionBody" class="accordion-body pt-3">
-              <!-- 3 Quick Box Size Presets -->
-              <div class="seg-track grid-cols-3 mb-3">
-                <button type="button" class="seg-pill active text-xs" data-boxsize="small">Pequeña 7×7×4"</button>
-                <button type="button" class="seg-pill text-xs" data-boxsize="medium">Mediana 12×10×6"</button>
-                <button type="button" class="seg-pill text-xs" data-boxsize="large">Grande 18×14×10"</button>
+            <div id="dimsAccordionBody" class="accordion-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="chip" style="height:32px;" data-box="7x7x4">Pequeña 7×7×4"</button>
+                  <button type="button" class="chip" style="height:32px;" data-box="12x10x6">Mediana 12×10×6"</button>
+                  <button type="button" class="chip" style="height:32px;" data-box="18x14x10">Grande 18×14×10"</button>
+                </div>
+                <button type="button" id="btnDimUnit" class="chip active" style="height:32px;">PULG (in)</button>
               </div>
 
-              <!-- Isometric SVG Preview + L x W x H Inputs -->
-              <div class="inset-box p-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-                <div class="sm:col-span-5 flex flex-col items-center justify-center">
-                  <svg id="isoBoxSvg" viewBox="0 0 200 118" class="w-36 h-24 overflow-visible" aria-label=" Esquema isométrico de caja"></svg>
-                  <div class="mt-1 flex items-center gap-2 text-[11px] num" style="color: var(--text-secondary);">
-                    <span id="lblVolWeight">Vol: 1.18 lb</span>
-                    <span>·</span>
-                    <span id="lblCubicFeet">0.11 cf</span>
-                  </div>
+              <div class="dims-grid">
+                <div class="dim-cell">
+                  <span>LARGO</span>
+                  <input type="number" id="dimL" step="0.5" min="0" inputmode="decimal" value="7">
                 </div>
+                <div class="dim-cell">
+                  <span>ANCHO</span>
+                  <input type="number" id="dimW" step="0.5" min="0" inputmode="decimal" value="7">
+                </div>
+                <div class="dim-cell">
+                  <span>ALTO</span>
+                  <input type="number" id="dimH" step="0.5" min="0" inputmode="decimal" value="4">
+                </div>
+              </div>
 
-                <div class="sm:col-span-7 grid grid-cols-3 gap-2">
-                  <div>
-                    <label for="inpBoxL" class="block text-[11px] font-semibold mb-1" style="color: var(--text-secondary);">Largo (in)</label>
-                    <div class="field-shell" style="height: 42px; padding: 0 9px; background: var(--bg-surface);">
-                      <input id="inpBoxL" type="number" inputmode="decimal" step="0.5" min="1" class="field-input num text-sm text-center" value="7" />
-                    </div>
-                  </div>
-                  <div>
-                    <label for="inpBoxW" class="block text-[11px] font-semibold mb-1" style="color: var(--text-secondary);">Ancho (in)</label>
-                    <div class="field-shell" style="height: 42px; padding: 0 9px; background: var(--bg-surface);">
-                      <input id="inpBoxW" type="number" inputmode="decimal" step="0.5" min="1" class="field-input num text-sm text-center" value="7" />
-                    </div>
-                  </div>
-                  <div>
-                    <label for="inpBoxH" class="block text-[11px] font-semibold mb-1" style="color: var(--text-secondary);">Alto (in)</label>
-                    <div class="field-shell" style="height: 42px; padding: 0 9px; background: var(--bg-surface);">
-                      <input id="inpBoxH" type="number" inputmode="decimal" step="0.5" min="1" class="field-input num text-sm text-center" value="4" />
-                    </div>
-                  </div>
+              <div class="iso-stage">
+                <svg id="isoBoxSvg" width="110" height="84" viewBox="0 0 110 84" aria-hidden="true"></svg>
+                <div class="iso-metrics">
+                  <div>Peso volumétrico: <strong id="isoVolLb">1.18 lb</strong></div>
+                  <div>Volumen cúbico: <strong id="isoCubicFt">0.11 ft³</strong></div>
+                </div>
+              </div>
+
+              <div class="tariff-grid">
+                <div class="mini-field">
+                  <label for="selectUsTax">Sales Tax EE. UU.</label>
+                  <select id="selectUsTax" style="height:42px;border-radius:10px;border:1px solid var(--border-strong);background:var(--bg-input);padding:0 8px;font-weight:600;">
+                    <option value="0">0% (Exento Tax-Free)</option>
+                    <option value="7">7% (Florida Estándar)</option>
+                  </select>
+                </div>
+                <div class="mini-field">
+                  <label for="inputExtraFee">Seguro / Manejo ($)</label>
+                  <input type="number" id="inputExtraFee" step="0.5" min="0" inputmode="decimal" value="0">
                 </div>
               </div>
             </div>
           </div>
         </div>
+      </section>
 
-        <!-- SECTION C: CASILLERO & ENVÍO -->
-        <div class="card p-4">
-          <div class="flex items-center justify-between gap-2 mb-2.5">
-            <span class="section-eyebrow">Casillero y modalidad</span>
-            <span id="activeTariffHint" class="num text-xs font-semibold" style="color: var(--text-secondary);">
-              $7.50/lb · Mín $35
-            </span>
-          </div>
-
-          <!-- Courier Selector -->
-          <div class="seg-track grid-cols-3 mb-2.5" role="radiogroup" aria-label="Casillero">
-            <button type="button" class="seg-pill active" data-courier="perla">Perla Cargo</button>
-            <button type="button" class="seg-pill" data-courier="zoom">Zoom</button>
-            <button type="button" class="seg-pill" data-courier="custom">Propio</button>
-          </div>
-
-          <!-- Transport Mode Selector with Custom Aircraft & Cargo Vessel SVGs -->
-          <div class="seg-track grid-cols-2 mb-3" role="radiogroup" aria-label="Vía de transporte">
-            <button type="button" class="seg-pill active" data-mode="air">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
-              </svg>
-              <span>Aéreo</span>
-            </button>
-
-            <button type="button" class="seg-pill" data-mode="sea">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M2 20c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1" />
-                <path d="M4 16l-1.5-5h19L20 16" />
-                <path d="M6 11V7a1 1 0 011-1h10a1 1 0 011 1v4" />
-                <path d="M12 6V3" />
-              </svg>
-              <span>Marítimo</span>
-            </button>
-          </div>
-
-          <!-- Single Clear Human-Readable Status Note -->
-          <div id="shippingStatusBanner" class="rounded-xl px-3 py-2.5 flex items-start gap-2.5 text-xs leading-relaxed"
-               style="background: var(--bg-inset); border: 1px solid var(--border-hairline); color: var(--text-secondary);">
-            <svg class="shrink-0 mt-0.5" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 8h.01M11 12h1v4h1" />
-            </svg>
-            <span id="shippingRuleText">
-              Cobra envío mínimo ($35.00) · Te caben 1.66 lb extra sin pagar más.
-            </span>
-          </div>
-        </div>
-
-        <!-- SECTION D: TARJETA DE RESULTADO FINAL (FULL WIDTH — ZERO TRUNCATION) -->
-        <div class="result-hero-card p-4 sm:p-5">
-          <!-- Breakdown Lines -->
-          <div class="flex flex-col gap-2 pb-3.5 text-xs sm:text-sm"
-               style="border-bottom: 1px solid var(--border-hairline);">
-            <div class="flex items-center justify-between gap-2">
-              <span style="color: var(--text-secondary);" id="resStoreLabel">Compra en tienda</span>
-              <span id="resStoreUsd" class="num font-semibold">$93.57</span>
-            </div>
-
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span style="color: var(--text-secondary);" id="resFreightLabel">Flete estimado Perla Cargo</span>
-                <span id="resRuleTag" class="text-[10px] font-bold px-1.5 py-0.5 rounded"
-                      style="background: var(--bg-inset); color: var(--text-secondary);">
-                  Mínimo
-                </span>
-              </div>
-              <span id="resFreightUsd" class="num font-semibold shrink-0">$35.00</span>
-            </div>
-
-            <div id="resExtrasRow" class="hidden flex items-center justify-between gap-2">
-              <span style="color: var(--text-secondary);">Tax / Manejo casillero</span>
-              <span id="resExtrasUsd" class="num font-semibold">$0.00</span>
-            </div>
-          </div>
-
-          <!-- Hero Total Row (Full width, generous clamp() font-size, never cut off) -->
-          <div class="py-3.5">
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <span class="section-eyebrow">Total puesto en Venezuela</span>
-              <span id="resRateTag" class="num text-[11px] font-bold" style="color: var(--accent);">
-                BCV · Bs. 950,05
-              </span>
-            </div>
-
-            <div id="resHeroUsd" class="num font-extrabold hero-usd">$128.57</div>
-            <div id="resHeroVes" class="num font-bold hero-ves mt-1" style="color: var(--text-secondary);">
-              Bs. 122.147,93
-            </div>
-
-            <!-- One-Line Smart Arbitrage Insight Pill -->
-            <div id="resArbitragePill" class="mt-3 rounded-xl px-3 py-2 flex items-center gap-2 text-xs font-semibold"
-                 style="background: var(--emerald-soft); border: 1px solid var(--emerald-border); color: var(--emerald);">
-              <svg class="shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-              </svg>
-              <span id="resArbitrageText">Pagando flete a BCV equivale a ~30.2 USDT en P2P</span>
-            </div>
-          </div>
-
-          <!-- Full-Width Action Row Below Numbers -->
-          <div class="grid grid-cols-12 gap-2.5 pt-1">
-            <button type="button" id="btnSaveQuote" class="col-span-4 sm:col-span-4 btn-secondary">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
-              </svg>
-              <span>Guardar</span>
-            </button>
-
-            <button type="button" id="btnCopyWhatsapp" class="col-span-8 sm:col-span-8 btn-primary">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" />
-              </svg>
-              <span>Copiar para WhatsApp</span>
-            </button>
-          </div>
-        </div>
-
+      <!-- Smart Minimum Weight Utilization Tip -->
+      <div id="minCapacityBanner" class="insight-banner" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <div id="minCapacityText"></div>
       </div>
-    </section>
 
-    <!-- ======================================================================
-         VIEW 2: COMPARAR (SIDE-BY-SIDE COURIERS + BCV VS P2P USDT INSIGHT)
-         ====================================================================== -->
-    <section id="view-comparar" class="app-view" aria-label="Comparador de casilleros y divisas">
-      <div class="flex flex-col gap-3.5">
+      <!-- Final Cost Hero Card -->
+      <section class="hero-result" aria-label="Resultado total estimado">
+        <div class="hero-top">
+          <span id="heroCourierLabel" class="hero-caption">PERLA CARGO · AÉREO</span>
+          <span id="heroRulePill" class="rule-pill">Tarifa mínima aérea</span>
+        </div>
 
-        <!-- Current Package Context Strip -->
-        <div class="card p-4 flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <div class="section-eyebrow">Paquete evaluado</div>
-            <div id="cmpItemSummary" class="font-bold text-sm truncate mt-0.5">Pedido Amazon · $93.57</div>
-            <div id="cmpDimsSummary" class="num text-xs mt-0.5" style="color: var(--text-secondary);">
-              3.00 lb · 7×7×4 in · Aéreo
-            </div>
+        <div>
+          <div id="heroTotalUsd" class="hero-price-usd">$128.57</div>
+          <div id="heroTotalBs" class="hero-price-bs">Bs. 12.278,44 (BCV)</div>
+        </div>
+
+        <div class="breakdown-list">
+          <div class="breakdown-row">
+            <span>Compra tienda + cargos</span>
+            <strong id="bkStore">$93.57</strong>
           </div>
-          <button type="button" id="btnBackToCalc" class="btn-secondary" style="height: 38px; padding: 0 12px; font-size: 0.78rem;">
-            Editar datos
+          <div class="breakdown-row">
+            <span>Flete estimado casillero</span>
+            <strong id="bkFreight">$35.00</strong>
+          </div>
+          <div class="breakdown-row">
+            <span>Flete equivalente en Bs. (BCV)</span>
+            <strong id="bkFreightBsBcv">Bs. 3.342,50</strong>
+          </div>
+          <div class="breakdown-row">
+            <span>Tiempo estimado tránsito</span>
+            <strong id="bkEta">5–8 días hábiles</strong>
+          </div>
+        </div>
+
+        <div id="optArbitrageBox" class="opt-box" style="display:none;">
+          <div style="font-weight:700;color:var(--text-primary);">Optimización pagando flete en Bs. (Tasa Oficial)</div>
+          <div id="optEffectiveText" style="color:var(--text-secondary);line-height:1.45;"></div>
+        </div>
+
+        <div class="cta-grid">
+          <button type="button" id="btnShareQuote" class="btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+            Compartir / Copiar
+          </button>
+          <button type="button" id="btnSaveQuote" class="btn-secondary" aria-label="Guardar en historial">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            Guardar
           </button>
         </div>
+      </section>
+    </main>
 
-        <!-- Side-by-Side Perla Cargo vs Zoom Casillero -->
-        <div class="card p-4">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <span class="section-eyebrow">Perla Cargo vs. Zoom</span>
-            <span class="text-xs font-semibold" style="color: var(--text-muted);">Toca para activar</span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <!-- Perla Card -->
-            <button type="button" id="cmpSelectPerla" class="inset-box p-3.5 text-left cursor-pointer transition-all"
-                    style="border-width: 1.5px;">
-              <div class="flex items-center justify-between gap-2 mb-1.5">
-                <span class="font-extrabold text-sm">Perla Cargo</span>
-                <span id="cmpBadgePerla" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full"
-                      style="background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border);">
-                  Mejor opción
-                </span>
-              </div>
-              <div id="cmpPerlaTotalUsd" class="num text-2xl font-extrabold">$128.57</div>
-              <div id="cmpPerlaFreight" class="num text-xs mt-1" style="color: var(--text-secondary);">
-                Flete: $35.00 (Mínimo)
-              </div>
-              <div id="cmpPerlaVes" class="num text-xs mt-0.5" style="color: var(--text-muted);">
-                Bs. 122.147,93
-              </div>
-            </button>
-
-            <!-- Zoom Card -->
-            <button type="button" id="cmpSelectZoom" class="inset-box p-3.5 text-left cursor-pointer transition-all"
-                    style="border-width: 1.5px;">
-              <div class="flex items-center justify-between gap-2 mb-1.5">
-                <span class="font-extrabold text-sm">Zoom Casillero</span>
-                <span id="cmpBadgeZoom" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full"
-                      style="background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border);">
-                  Mejor opción
-                </span>
-              </div>
-              <div id="cmpZoomTotalUsd" class="num text-2xl font-extrabold">$128.07</div>
-              <div id="cmpZoomFreight" class="num text-xs mt-1" style="color: var(--text-secondary);">
-                Flete: $34.50 (3.00 lb × $11.50)
-              </div>
-              <div id="cmpZoomVes" class="num text-xs mt-0.5" style="color: var(--text-muted);">
-                Bs. 121.672,91
-              </div>
-            </button>
-          </div>
-
-          <!-- Break-even / Verdict Note -->
-          <div id="cmpVerdictBox" class="mt-3 rounded-xl px-3 py-2.5 text-xs leading-relaxed"
-               style="background: var(--bg-inset); color: var(--text-secondary);">
-            Diferencia de flete calculada automáticamente según el peso facturable.
-          </div>
-        </div>
-
-        <!-- BCV vs. Binance P2P USDT Real Cost Insight -->
-        <div class="card p-4">
-          <div class="flex items-center justify-between gap-2 mb-2.5">
-            <span class="section-eyebrow">Efecto cambiario BCV vs. USDT P2P</span>
-            <span id="cmpSpreadBadge" class="num text-xs font-bold" style="color: var(--emerald);">Brecha +15.9%</span>
-          </div>
-
-          <p id="cmpFxExplanation" class="text-xs leading-relaxed mb-3" style="color: var(--text-secondary);">
-            Si pagas el flete del casillero en bolívares a tasa oficial BCV cambiando tus USDT en P2P, reduces el costo real en dólares del envío.
-          </p>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="inset-box p-3">
-              <div class="text-[11px] font-semibold" style="color: var(--text-secondary);">Flete nominal USD</div>
-              <div id="cmpNominalFreight" class="num text-lg font-extrabold mt-0.5">$35.00</div>
-              <div id="cmpFreightInBs" class="num text-[11px] mt-0.5" style="color: var(--text-muted);">Bs. 33.251,75 (BCV)</div>
-            </div>
-
-            <div class="inset-box p-3" style="border-color: var(--emerald-border);">
-              <div class="text-[11px] font-semibold" style="color: var(--emerald);">Costo real en USDT P2P</div>
-              <div id="cmpEffectiveUsdt" class="num text-lg font-extrabold mt-0.5" style="color: var(--emerald);">30.20 USDT</div>
-              <div id="cmpUsdtSavings" class="num text-[11px] mt-0.5" style="color: var(--text-secondary);">Ahorras $4.80</div>
-            </div>
-          </div>
-
-          <div class="mt-2.5 inset-box p-3 flex items-center justify-between">
-            <span class="text-xs font-semibold" style="color: var(--text-secondary);">Costo real total (Tienda USD + Flete en USDT)</span>
-            <span id="cmpRealTotalUsdt" class="num text-base font-extrabold">$123.77</span>
-          </div>
-        </div>
-
+    <!-- =========================================================
+         TAB 2: COMPARAR (SIDE-BY-SIDE ARENA)
+         ========================================================= -->
+    <section id="view-compare" class="tab-view" aria-label="Comparador de casilleros">
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:4px;">Comparativa Automática</h2>
+        <p style="margin:0;font-size:0.79rem;color:var(--text-secondary);">
+          Ordenado de menor a mayor costo total según el peso y las medidas actuales de tu paquete.
+        </p>
       </div>
+      <div id="compareList" style="display:flex;flex-direction:column;gap:10px;"></div>
     </section>
 
-    <!-- ======================================================================
-         VIEW 3: GUARDADOS (SAVED QUOTES ARCHIVE)
-         ====================================================================== -->
-    <section id="view-guardados" class="app-view" aria-label="Cotizaciones guardadas">
-      <div class="card p-4">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <div>
-            <span class="section-eyebrow">Historial local</span>
-            <h2 class="text-base font-extrabold mt-0.5">Cotizaciones guardadas</h2>
-          </div>
-
-          <button type="button" id="btnClearAllSaved" class="hidden text-xs font-bold px-2.5 py-1.5 rounded-lg cursor-pointer"
-                  style="background: var(--bg-inset); color: var(--danger); border: 1px solid var(--border-hairline);">
-            Vaciar todo
-          </button>
-        </div>
-
-        <!-- Empty State -->
-        <div id="savedEmptyState" class="py-10 px-4 text-center">
-          <div class="w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center"
-               style="background: var(--bg-inset); color: var(--text-muted);">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
-            </svg>
-          </div>
-          <div class="text-sm font-bold">Sin cotizaciones guardadas</div>
-          <p class="text-xs mt-1 max-w-xs mx-auto" style="color: var(--text-secondary);">
-            Pulsa «Guardar» en la pestaña Calcular para archivar y comparar tus pedidos de Amazon o casilleros.
-          </p>
-        </div>
-
-        <!-- Saved Quotes List -->
-        <div id="savedListContainer" class="flex flex-col gap-2.5"></div>
+    <!-- =========================================================
+         TAB 3: GUARDADOS & CONSOLIDADOR
+         ========================================================= -->
+    <section id="view-saved" class="tab-view" aria-label="Historial y consolidador">
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:4px;">Paquetes Guardados y Consolidador</h2>
+        <p style="margin:0;font-size:0.79rem;color:var(--text-secondary);">
+          Marca 2 o más paquetes para calcular cuánto ahorras uniéndolos en una sola guía frente a enviarlos por separado.
+        </p>
       </div>
+      <div id="consolidatorCard" class="consolidate-card" style="display:none;"></div>
+      <div id="savedItemsList" style="display:flex;flex-direction:column;gap:9px;"></div>
     </section>
 
-    <!-- ======================================================================
-         VIEW 4: TARIFAS (CLEAN DEDICATED CALIBRATION SETTINGS TAB)
-         ====================================================================== -->
-    <section id="view-tarifas" class="app-view" aria-label="Calibración de tarifas y tasas">
-      <div class="flex flex-col gap-3.5">
+    <!-- =========================================================
+         TAB 4: TARIFAS Y PRIVACIDAD (PLAY STORE COMPLIANCE)
+         ========================================================= -->
+    <section id="view-settings" class="tab-view" aria-label="Tarifas y aviso legal">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Calibración de Tarifas</h2>
+          <button type="button" id="btnResetTariffs" class="chip" style="height:30px;">Restaurar</button>
+        </div>
+        <p style="margin:0 0 12px 0;font-size:0.77rem;color:var(--text-secondary);">
+          Ajusta las tarifas vigentes de tu sucursal o ciudad de destino en Venezuela. Tus cambios se guardan en tu dispositivo.
+        </p>
 
-        <!-- Perla Cargo Corp Settings -->
-        <div class="card p-4">
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <span class="section-eyebrow" style="color: var(--accent);">Casillero 1</span>
-              <h3 class="text-sm font-extrabold">Perla Cargo Corp</h3>
-            </div>
-            <span class="text-[11px] font-semibold" style="color: var(--text-muted);">Miami → Venezuela</span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label for="cfgPerlaAirLb" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Aéreo ($ / lb)</label>
-              <div class="field-shell" style="height: 44px;"><input id="cfgPerlaAirLb" type="number" inputmode="decimal" step="0.1" class="field-input num text-sm" /></div>
-            </div>
-            <div>
-              <label for="cfgPerlaAirMin" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Mínimo Aéreo ($)</label>
-              <div class="field-shell" style="height: 44px;"><input id="cfgPerlaAirMin" type="number" inputmode="decimal" step="0.5" class="field-input num text-sm" /></div>
-            </div>
-            <div>
-              <label for="cfgPerlaSeaCf" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Marítimo ($ / cf)</label>
-              <div class="field-shell" style="height: 44px;"><input id="cfgPerlaSeaCf" type="number" inputmode="decimal" step="0.5" class="field-input num text-sm" /></div>
-            </div>
-            <div>
-              <label for="cfgPerlaSeaMin" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Mínimo Marítimo ($)</label>
-              <div class="field-shell" style="height: 44px;"><input id="cfgPerlaSeaMin" type="number" inputmode="decimal" step="0.5" class="field-input num text-sm" /></div>
-            </div>
-            <div class="col-span-2">
-              <label for="cfgPerlaFee" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Cargo fijo / Manejo ($)</label>
-              <div class="field-shell" style="height: 44px;"><input id="cfgPerlaFee" type="number" inputmode="decimal" step="0.25" class="field-input num text-sm" /></div>
-            </div>
+        <!-- Perla -->
+        <div style="margin-bottom:14px;">
+          <div style="font-size:0.82rem;font-weight:700;margin-bottom:7px;color:var(--accent);">Perla Cargo (Perfil Editable)</div>
+          <div class="tariff-grid">
+            <div class="mini-field"><label>Aéreo ($/lb)</label><input type="number" id="t_perla_airLb" step="0.1"></div>
+            <div class="mini-field"><label>Mínimo Aéreo ($)</label><input type="number" id="t_perla_airMin" step="1"></div>
+            <div class="mini-field"><label>Marítimo ($/ft³)</label><input type="number" id="t_perla_seaCf" step="0.5"></div>
+            <div class="mini-field"><label>Mínimo Marítimo ($)</label><input type="number" id="t_perla_seaMin" step="1"></div>
           </div>
         </div>
 
-        <!-- Zoom Casillero Internacional Settings -->
-        <div class="card p-4">
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <span class="section-eyebrow" style="color: var(--accent);">Casillero 2</span>
-              <h3 class="text-sm font-extrabold">Zoom Casillero Internacional</h3>
-            </div>
-            <span class="text-[11px] font-semibold" style="color: var(--text-muted);">Miami → Venezuela</span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label for="cfgZoomAirLb" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Aéreo ($ / lb)</label>
-              <div class="field-shell" style="height: 44px;"><input id="cfgZoomAirLb" type="number" inputmode="decimal" step="0.1" class="field-input num text-sm" /></div>
-            </div>
-            <div>
-              <label for="cfgZoomAirMin" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Mínimo Aéreo ($)</label>
-              <div class="field-shell" style="height: 44px;"><input id="cfgZoomAirMin" type="number" inputmode="decimal" step="0.5" class="field-input num text-sm" /></div>
-            </div>
-            <div>
-              <label for="cfgZoomSeaCf" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Marítimo ($ / cf)</label>
-              <div class="field-shell" style="height: 44px;"><input id="cfgZoomSeaCf" type="number" inputmode="decimal" step="0.5" class="field-input num text-sm" /></div>
-            </div>
-            <div>
-              <label for="cfgZoomSeaMin" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Mínimo Marítimo ($)</label>
-              <div class="field-shell" style="height: 44px;"><input id="cfgZoomSeaMin" type="number" inputmode="decimal" step="0.5" class="field-input num text-sm" /></div>
-            </div>
-            <div class="col-span-2">
-              <label for="cfgZoomFee" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Seguro / Guía fija ($)</label>
-              <div class="field-shell" style="height: 44px;"><input id="cfgZoomFee" type="number" inputmode="decimal" step="0.25" class="field-input num text-sm" /></div>
-            </div>
+        <!-- Zoom -->
+        <div style="margin-bottom:14px;">
+          <div style="font-size:0.82rem;font-weight:700;margin-bottom:7px;color:var(--accent);">Zoom Casillero (Perfil Editable)</div>
+          <div class="tariff-grid">
+            <div class="mini-field"><label>Aéreo ($/lb)</label><input type="number" id="t_zoom_airLb" step="0.1"></div>
+            <div class="mini-field"><label>Mínimo Aéreo ($)</label><input type="number" id="t_zoom_airMin" step="1"></div>
+            <div class="mini-field"><label>Marítimo ($/ft³)</label><input type="number" id="t_zoom_seaCf" step="0.5"></div>
+            <div class="mini-field"><label>Mínimo Marítimo ($)</label><input type="number" id="t_zoom_seaMin" step="1"></div>
           </div>
         </div>
 
-        <!-- Custom Courier & US Tax Settings -->
-        <div class="card p-4">
-          <div class="mb-3">
-            <span class="section-eyebrow">Casillero 3 e Impuestos</span>
-            <h3 class="text-sm font-extrabold">Casillero Propio y Tax USA</h3>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label for="cfgCustomAirLb" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Aéreo ($ / lb)</label>
-              <div class="field-shell" style="height: 44px;"><input id="cfgCustomAirLb" type="number" inputmode="decimal" step="0.1" class="field-input num text-sm" /></div>
-            </div>
-            <div>
-              <label for="cfgCustomAirMin" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Mínimo Aéreo ($)</label>
-              <div class="field-shell" style="height: 44px;"><input id="cfgCustomAirMin" type="number" inputmode="decimal" step="0.5" class="field-input num text-sm" /></div>
-            </div>
-            <div>
-              <label for="cfgCustomSeaCf" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Marítimo ($ / cf)</label>
-              <div class="field-shell" style="height: 44px;"><input id="cfgCustomSeaCf" type="number" inputmode="decimal" step="0.5" class="field-input num text-sm" /></div>
-            </div>
-            <div>
-              <label for="cfgCustomSeaMin" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Mínimo Marítimo ($)</label>
-              <div class="field-shell" style="height: 44px;"><input id="cfgCustomSeaMin" type="number" inputmode="decimal" step="0.5" class="field-input num text-sm" /></div>
-            </div>
-            <div>
-              <label for="cfgUsTaxPct" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Tax tienda USA (%)</label>
-              <div class="field-shell" style="height: 44px;"><input id="cfgUsTaxPct" type="number" inputmode="decimal" step="0.5" min="0" max="25" class="field-input num text-sm" /></div>
-            </div>
-            <div>
-              <label for="cfgManualFx" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Tasa Manual (Bs/USD)</label>
-              <div class="field-shell" style="height: 44px;"><input id="cfgManualFx" type="number" inputmode="decimal" step="0.01" min="0.01" class="field-input num text-sm" /></div>
-            </div>
+        <!-- Custom -->
+        <div style="margin-bottom:14px;">
+          <div style="font-size:0.82rem;font-weight:700;margin-bottom:7px;color:var(--accent);">Casillero Propio / Otro</div>
+          <div class="tariff-grid">
+            <div class="mini-field"><label>Aéreo ($/lb)</label><input type="number" id="t_custom_airLb" step="0.1"></div>
+            <div class="mini-field"><label>Mínimo Aéreo ($)</label><input type="number" id="t_custom_airMin" step="1"></div>
+            <div class="mini-field"><label>Marítimo ($/ft³)</label><input type="number" id="t_custom_seaCf" step="0.5"></div>
+            <div class="mini-field"><label>Mínimo Marítimo ($)</label><input type="number" id="t_custom_seaMin" step="1"></div>
           </div>
         </div>
 
-        <!-- Save / Reset Actions -->
-        <div class="grid grid-cols-12 gap-2.5">
-          <button type="button" id="btnResetTariffs" class="col-span-5 btn-secondary">
-            Restaurar
-          </button>
-          <button type="button" id="btnApplyTariffs" class="col-span-7 btn-primary">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 6L9 17l-5-5" />
-            </svg>
-            <span>Guardar tarifas</span>
+        <button type="button" id="btnSaveTariffs" class="btn-primary" style="width:100%;">
+          Guardar Tarifas en este Dispositivo
+        </button>
+      </div>
+
+      <!-- Play Store Mandatory Legal, Non-Affiliation & User Data Control -->
+      <div class="card legal-box">
+        <div style="font-size:0.86rem;font-weight:700;color:var(--text-primary);">
+          Privacidad, Datos y Aviso de Independencia
+        </div>
+        <p style="margin:0;">
+          <strong>Herramienta independiente:</strong> ESCALA es una calculadora utilitaria de estimación logística personal. No pertenece, no representa ni está afiliada con el Banco Central de Venezuela (BCV), Perla Cargo Corp., Zoom International Services, Amazon ni plataformas de intercambio.
+        </p>
+        <p style="margin:0;">
+          <strong>Carácter referencial:</strong> Los montos mostrados son estimaciones matemáticas basadas en tarifas configurables por el usuario y tasas públicas de referencia. No constituye servicio financiero, billetera ni pasarela de pago.
+        </p>
+        <p style="margin:0;">
+          <strong>Privacidad local:</strong> ESCALA no solicita registro, no recopila datos personales ni comparte información con terceros. Tu historial se almacena localmente en tu dispositivo.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+          <a href="./privacy.html" class="btn-secondary" style="min-height:44px;text-decoration:none;flex:1;">
+            Política de Privacidad
+          </a>
+          <button type="button" id="btnOpenResetModal" class="btn-danger-outline" style="flex:1;">
+            Borrar Datos Locales
           </button>
         </div>
-
+        <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted);text-align:center;margin-top:4px;">
+          ESCALA v2.1.0 · Edición PWA / Android TWA
+        </div>
       </div>
     </section>
+  </div>
 
-  </main>
-
-  <!-- ========================================================================
-       FIXED BOTTOM NAVIGATION TAB BAR (4 VIEWS — RESPECTS SAFE AREA)
-       ======================================================================== -->
+  <!-- Bottom Native Navigation -->
   <nav class="bottom-nav" aria-label="Navegación principal">
-    <div class="max-w-xl mx-auto grid grid-cols-4">
-      <button type="button" class="nav-tab active" data-tab="calcular">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="4" y="2" width="16" height="20" rx="2.5" />
-          <path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8" />
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-item active" data-tab="calc">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/>
         </svg>
         <span>Calcular</span>
       </button>
-
-      <button type="button" class="nav-tab" data-tab="comparar">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16" />
+      <button type="button" class="nav-item" data-tab="compare">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path d="M16 3h5v5M8 21H3v-5M21 3l-7 7M3 21l7-7"/>
         </svg>
         <span>Comparar</span>
       </button>
-
-      <button type="button" class="nav-tab" data-tab="guardados">
-        <span id="navSavedBadge" class="saved-badge hidden">0</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
+      <button type="button" class="nav-item" data-tab="saved">
+        <span id="savedCountBadge" class="nav-badge">0</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
         </svg>
         <span>Guardados</span>
       </button>
-
-      <button type="button" class="nav-tab" data-tab="tarifas">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 6h16M4 12h16M4 18h16" />
-          <circle cx="9" cy="6" r="2" fill="var(--bg-surface)" />
-          <circle cx="15" cy="12" r="2" fill="var(--bg-surface)" />
-          <circle cx="10" cy="18" r="2" fill="var(--bg-surface)" />
+      <button type="button" class="nav-item" data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>
         </svg>
         <span>Tarifas</span>
       </button>
     </div>
   </nav>
 
-  <!-- ========================================================================
-       PWA INSTALL HELPER SHEET (WHEN NATIVE PROMPT NOT AVAILABLE)
-       ======================================================================== -->
-  <div id="pwaModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pwaModalTitle">
-    <div class="card w-full max-w-md p-5 m-3">
-      <div class="flex items-center justify-between mb-3">
-        <h3 id="pwaModalTitle" class="text-base font-extrabold">Instalar ESCALA en tu pantalla</h3>
-        <button type="button" id="btnClosePwaModal" class="icon-btn" style="width: 32px; height: 32px;" aria-label="Cerrar">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <path d="M18 6L6 18M6 6l12 12" />
-          </svg>
-        </button>
+  <!-- Reset Data Confirmation Modal -->
+  <div id="resetDataModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-sheet">
+      <div id="resetModalTitle" style="font-size:1rem;font-weight:700;">¿Eliminar todos los datos locales?</div>
+      <p style="margin:0;font-size:0.82rem;color:var(--text-secondary);">
+        Se borrarán tus paquetes guardados, tasas en caché y tarifas personalizadas en este dispositivo. Esta acción no se puede deshacer.
+      </p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
+        <button type="button" id="btnCancelReset" class="btn-secondary" style="min-height:44px;">Cancelar</button>
+        <button type="button" id="btnConfirmReset" class="btn-danger-outline" style="min-height:44px;background:var(--danger);color:#FFF;border:none;">Sí, eliminar</button>
       </div>
-      <div class="inset-box p-3.5 text-xs leading-relaxed flex flex-col gap-2.5" style="color: var(--text-secondary);">
-        <p><strong style="color: var(--text-primary);">Android (Chrome / Brave):</strong> Abre el menú del navegador (tres puntos) y selecciona <strong>Instalar aplicación</strong> o <strong>Agregar a pantalla principal</strong>.</p>
-        <p><strong style="color: var(--text-primary);">iPhone (Safari):</strong> Toca el icono <strong>Compartir</strong> en la barra inferior y elige <strong>Agregar a inicio</strong>.</p>
-      </div>
-      <button type="button" id="btnDonePwaModal" class="btn-primary w-full mt-3.5">Entendido</button>
     </div>
   </div>
 
-  <script>
-    /**
-     * ESCALA — Native-Grade Personal Import & Courier Cost PWA (Venezuela)
-     * 4 Instant Tabs · Zero Emojis · Zero Truncation · Live BCV & P2P Sync
-     */
-    (function () {
-      const STORAGE_KEYS = {
-        THEME: 'escala_v6_theme',
-        FX: 'escala_v6_fx',
-        TARIFFS: 'escala_v6_tariffs',
-        SAVED: 'escala_v6_saved'
-      };
+  <!-- Toast Feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-      const DEFAULT_FX = {
-        mode: 'bcv',        // 'bcv' | 'p2p' | 'manual'
-        bcv: 950.05,
-        p2p: 1101.10,
-        manual: 950.05,
-        updatedAt: '2026-12-29T16:00:00.000Z',
-        live: false
-      };
-
-      const DEFAULT_TARIFFS = {
-        usTaxPct: 0,
-        perla: {
-          name: 'Perla Cargo',
-          airLb: 7.50,
-          airMin: 35.00,
-          seaCf: 22.00,
-          seaMin: 35.00,
-          fee: 0.00
-        },
-        zoom: {
-          name: 'Zoom',
-          airLb: 11.50,
-          airMin: 15.00,
-          seaCf: 24.00,
-          seaMin: 35.00,
-          fee: 0.00
-        },
-        custom: {
-          name: 'Propio',
-          airLb: 7.00,
-          airMin: 25.00,
-          seaCf: 22.00,
-          seaMin: 35.00,
-          fee: 0.00
-        }
-      };
-
-      const PRESETS = {
-        amazon: { name: 'Pedido Amazon', price: 93.57, weightLb: 3.00, l: 7, w: 7, h: 4, boxSize: 'small' },
-        phone:  { name: 'Teléfono', price: 349.00, weightLb: 1.50, l: 7, w: 7, h: 4, boxSize: 'small' },
-        laptop: { name: 'Laptop', price: 799.00, weightLb: 5.50, l: 12, w: 10, h: 6, boxSize: 'medium' },
-        shoes:  { name: 'Zapatos', price: 74.00, weightLb: 2.50, l: 12, w: 10, h: 6, boxSize: 'medium' }
-      };
-
-      const BOX_PRESETS = {
-        small:  { l: 7, w: 7, h: 4 },
-        medium: { l: 12, w: 10, h: 6 },
-        large:  { l: 18, w: 14, h: 10 }
-      };
-
-      const LB_TO_KG = 0.45359237;
-      const $ = (id) => document.getElementById(id);
-
-      function readStorage(key, fallback) {
-        try {
-          const raw = localStorage.getItem(key);
-          if (!raw) return JSON.parse(JSON.stringify(fallback));
-          const parsed = JSON.parse(raw);
-          return Object.assign(JSON.parse(JSON.stringify(fallback)), parsed);
-        } catch {
-          return JSON.parse(JSON.stringify(fallback));
-        }
-      }
-
-      let fx = readStorage(STORAGE_KEYS.FX, DEFAULT_FX);
-      let tariffs = readStorage(STORAGE_KEYS.TARIFFS, DEFAULT_TARIFFS);
-      // Deep merge nested courier objects safely
-      ['perla', 'zoom', 'custom'].forEach((k) => {
-        tariffs[k] = Object.assign({}, DEFAULT_TARIFFS[k], tariffs[k] || {});
-      });
-
-      const appState = {
-        activeTab: 'calcular',
-        courier: 'perla',       // 'perla' | 'zoom' | 'custom'
-        mode: 'air',            // 'air' | 'sea'
-        weightUnit: 'lb',       // 'lb' | 'kg'
-        boxExpanded: false,
-        syncingFx: false
-      };
-
-      // Safe Number & Formatting Helpers
-      const toNum = (v, fb = 0) => {
-        const n = parseFloat(v);
-        return Number.isFinite(n) && n >= 0 ? n : fb;
-      };
-      const fmtUsd = (v) => '$' + (Number.isFinite(v) ? v : 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const fmtVes = (v) => 'Bs. ' + (Number.isFinite(v) ? v : 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const fmtRate = (v) => (Number.isFinite(v) ? v : 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const escHtml = (str) => String(str).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-
-      let toastTimer = null;
-      function notify(msg) {
-        const el = $('toastPill');
-        el.textContent = msg;
-        el.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
-      }
-
-      // ======================================================================
-      // 1. PWA SETUP (MANIFEST + SILENT SERVICE WORKER + THEME)
-      // ======================================================================
-      function setupPwa() {
-        try {
-          const svgIcon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23090B10'/%3E%3Crect x='42' y='54' width='68' height='16' rx='8' fill='%23FF5A1F'/%3E%3Crect x='42' y='88' width='108' height='16' rx='8' fill='%23F8FAFC'/%3E%3Crect x='42' y='122' width='48' height='16' rx='8' fill='%23FF5A1F'/%3E%3C/svg%3E";
-          const manifest = {
-            name: 'ESCALA — Calculadora de Importación · VE',
-            short_name: 'ESCALA',
-            description: 'Calculadora de casilleros Perla Cargo y Zoom con tasas BCV y P2P en vivo.',
-            start_url: location.href.split('#')[0],
-            display: 'standalone',
-            background_color: '#090B10',
-            theme_color: '#090B10',
-            icons: [{ src: svgIcon, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' }]
-          };
-          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-          const link = document.createElement('link');
-          link.rel = 'manifest';
-          link.href = URL.createObjectURL(blob);
-          document.head.appendChild(link);
-        } catch {}
-
-        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        }
-      }
-
-      function applyTheme(theme) {
-        document.documentElement.setAttribute('data-theme', theme);
-        $('iconSun').classList.toggle('hidden', theme === 'light');
-        $('iconMoon').classList.toggle('hidden', theme === 'dark');
-        $('metaThemeColor').setAttribute('content', theme === 'dark' ? '#090B10' : '#F2F5F9');
-        try { localStorage.setItem(STORAGE_KEYS.THEME, theme); } catch {}
-      }
-
-      applyTheme(localStorage.getItem(STORAGE_KEYS.THEME) || 'dark');
-      $('btnThemeToggle').addEventListener('click', () => {
-        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        applyTheme(next);
-        notify(next === 'light' ? 'Tema Titanium Claro' : 'Tema Obsidian Oscuro');
-      });
-
-      // ======================================================================
-      // 2. TAB NAVIGATION (4 VIEWS — ZERO SCROLL FATIGUE)
-      // ======================================================================
-      function switchTab(tabName) {
-        appState.activeTab = tabName;
-        document.querySelectorAll('.app-view').forEach((view) => {
-          view.classList.toggle('active', view.id === `view-${tabName}`);
-        });
-        document.querySelectorAll('.nav-tab').forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.tab === tabName);
-        });
-        if (tabName === 'tarifas') populateTariffsForm();
-        if (tabName === 'guardados') renderSavedQuotes();
-        window.scrollTo({ top: 0, behavior: 'instant' });
-      }
-
-      document.querySelectorAll('.nav-tab').forEach((btn) => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-
-      $('btnBackToCalc').addEventListener('click', () => switchTab('calcular'));
-
-      // ======================================================================
-      // 3. LIVE VENEZUELAN BCV & P2P API SYNC
-      // ======================================================================
-      function getActiveFxRate() {
-        if (fx.mode === 'bcv') return Math.max(0.01, toNum(fx.bcv, 950.05));
-        if (fx.mode === 'p2p') return Math.max(0.01, toNum(fx.p2p, 1101.10));
-        return Math.max(0.01, toNum(fx.manual, 950.05));
-      }
-
-      function persistFx() {
-        try { localStorage.setItem(STORAGE_KEYS.FX, JSON.stringify(fx)); } catch {}
-      }
-
-      async function fetchWithTimeout(url, timeoutMs = 5500) {
-        const controller = new AbortController();
-        const id = setTimeout(() => controller.abort(), timeoutMs);
-        try {
-          const sep = url.includes('?') ? '&' : '?';
-          const res = await fetch(`${url}${sep}_t=${Date.now()}`, {
-            cache: 'no-store',
-            headers: { Accept: 'application/json' },
-            signal: controller.signal
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          return await res.json();
-        } finally {
-          clearTimeout(id);
-        }
-      }
-
-      function cleanRateNumber(val) {
-        const n = typeof val === 'string' ? parseFloat(val.replace(',', '.')) : Number(val);
-        return Number.isFinite(n) && n > 1 ? n : null;
-      }
-
-      async function syncRates(silent = true) {
-        if (appState.syncingFx) return;
-        appState.syncingFx = true;
-        $('btnSyncFx').classList.add('spinning');
-
-        let fetchedBcv = null;
-        let fetchedP2p = null;
-        let fetchedDate = null;
-
-        try {
-          // Primary: ve.dolarapi.com/v1/dolares (both oficial & paralelo)
-          try {
-            const list = await fetchWithTimeout('https://ve.dolarapi.com/v1/dolares');
-            if (Array.isArray(list)) {
-              const ofi = list.find((d) => d && (d.fuente === 'oficial' || d.casa === 'oficial'));
-              const par = list.find((d) => d && (d.fuente === 'paralelo' || d.casa === 'paralelo'));
-              if (ofi) {
-                fetchedBcv = cleanRateNumber(ofi.promedio ?? ofi.venta);
-                fetchedDate = ofi.fechaActualizacion || new Date().toISOString();
-              }
-              if (par) {
-                fetchedP2p = cleanRateNumber(par.promedio ?? par.venta);
-              }
-            }
-          } catch {}
-
-          // Fallback 1: ve.dolarapi.com/v1/dolares/oficial/ultimo (or /oficial)
-          if (!fetchedBcv) {
-            try {
-              const ofiUltimo = await fetchWithTimeout('https://ve.dolarapi.com/v1/dolares/oficial/ultimo');
-              fetchedBcv = cleanRateNumber(ofiUltimo?.promedio ?? ofiUltimo?.venta);
-              fetchedDate = ofiUltimo?.fechaActualizacion || new Date().toISOString();
-            } catch {}
-          }
-          if (!fetchedBcv) {
-            try {
-              const ofi = await fetchWithTimeout('https://ve.dolarapi.com/v1/dolares/oficial');
-              fetchedBcv = cleanRateNumber(ofi?.promedio ?? ofi?.venta);
-              fetchedDate = ofi?.fechaActualizacion || new Date().toISOString();
-            } catch {}
-          }
-
-          // Fallback 2: datos.cromstudio.com.ve/tasa
-          if (!fetchedBcv) {
-            try {
-              const crom = await fetchWithTimeout('https://datos.cromstudio.com.ve/tasa');
-              fetchedBcv = cleanRateNumber(crom?.tasas?.USD ?? crom?.USD);
-              fetchedDate = crom?.actualizado_el || new Date().toISOString();
-            } catch {}
-          }
-
-          if (fetchedBcv) {
-            fx.bcv = Number(fetchedBcv.toFixed(2));
-            if (fetchedP2p) fx.p2p = Number(fetchedP2p.toFixed(2));
-            fx.updatedAt = fetchedDate || new Date().toISOString();
-            fx.live = true;
-            persistFx();
-            syncFxInputFromState();
-            renderFxControls();
-            calculateAll();
-            if (!silent) notify(`BCV actualizado: Bs. ${fmtRate(fx.bcv)}`);
-          } else {
-            throw new Error('No live rate');
-          }
-        } catch {
-          fx.live = false;
-          renderFxControls();
-          calculateAll();
-          if (!silent) notify(`Modo sin conexión · BCV Bs. ${fmtRate(fx.bcv)}`);
-        } finally {
-          appState.syncingFx = false;
-          $('btnSyncFx').classList.remove('spinning');
-        }
-      }
-
-      function formatStamp(iso) {
-        if (!iso) return 'Reciente';
-        const d = new Date(iso);
-        if (Number.isNaN(d.getTime())) return 'Actualizado';
-        const hm = d.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
-        const sameDay = d.toDateString() === new Date().toDateString();
-        return sameDay ? `Hoy ${hm}` : `${d.toLocaleDateString('es-VE', { day: '2-digit', month: 'short' })} ${hm}`;
-      }
-
-      function syncFxInputFromState() {
-        const inp = $('inpActiveRate');
-        inp.value = getActiveFxRate().toFixed(2);
-        const isEditable = fx.mode === 'manual' || fx.mode === 'p2p';
-        inp.readOnly = !isEditable;
-        $('fxEditHint').textContent = isEditable ? 'Toca el monto para ajustar' : 'Tasa oficial BCV';
-      }
-
-      function renderFxControls() {
-        document.querySelectorAll('[data-fxmode]').forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.fxmode === fx.mode);
-        });
-
-        const bcv = Math.max(0.01, toNum(fx.bcv, 950.05));
-        const p2p = Math.max(0.01, toNum(fx.p2p, 1101.10));
-        const gapPct = ((p2p - bcv) / bcv) * 100;
-        const sign = gapPct >= 0 ? '+' : '';
-
-        $('fxGapPill').textContent = `Brecha P2P: ${sign}${gapPct.toFixed(1)}%`;
-        $('fxStatusCaption').textContent = `${fx.live ? 'BCV en vivo' : 'Caché local'} · ${formatStamp(fx.updatedAt)}`;
-
-        // Top App Bar compact badge (never duplicates inside card; shows active source)
-        $('topPulseDot').classList.toggle('offline', !fx.live);
-        const tag = fx.mode === 'bcv' ? 'BCV' : (fx.mode === 'p2p' ? 'P2P' : 'MAN');
-        $('topRateText').textContent = `${tag} · ${fmtRate(getActiveFxRate())}`;
-      }
-
-      document.querySelectorAll('[data-fxmode]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          fx.mode = btn.dataset.fxmode;
-          persistFx();
-          syncFxInputFromState();
-          renderFxControls();
-          calculateAll();
-          if (fx.mode === 'manual') {
-            $('inpActiveRate').focus();
-            $('inpActiveRate').select();
-          }
-        });
-      });
-
-      $('inpActiveRate').addEventListener('input', () => {
-        if (fx.mode === 'bcv') return;
-        const val = toNum($('inpActiveRate').value, 0);
-        if (val > 0) {
-          if (fx.mode === 'p2p') fx.p2p = val;
-          else fx.manual = val;
-          persistFx();
-          renderFxControls();
-          calculateAll();
-        }
-      });
-
-      $('btnSyncFx').addEventListener('click', () => syncRates(false));
-      $('btnTopRateBadge').addEventListener('click', () => syncRates(false));
-
-      // ======================================================================
-      // 4. BESPOKE ISOMETRIC PARCEL SVG RENDERER
-      // ======================================================================
-      function drawIsometricBox(l, w, h) {
-        const svg = $('isoBoxSvg');
-        const maxSide = Math.max(l, w, h, 1);
-        const scale = 42 / maxSide;
-
-        const a = Math.max(15, l * scale);
-        const b = Math.max(15, w * scale);
-        const c = Math.max(12, h * scale);
-
-        const cos30 = 0.8660254;
-        const sin30 = 0.5;
-        const totalH = (a + b) * sin30 + c;
-        const topY = (112 - totalH) / 2;
-        const topX = 100 + (b - a) * cos30 * 0.5;
-
-        const pTop = [topX, topY];
-        const pRight = [topX + b * cos30, topY + b * sin30];
-        const pFront = [topX + (b - a) * cos30, topY + (a + b) * sin30];
-        const pLeft = [topX - a * cos30, topY + a * sin30];
-
-        const pRightB = [pRight[0], pRight[1] + c];
-        const pFrontB = [pFront[0], pFront[1] + c];
-        const pLeftB = [pLeft[0], pLeft[1] + c];
-
-        const tapeStart = [topX + b * 0.5 * cos30, topY + b * 0.5 * sin30];
-        const tapeMid = [tapeStart[0] - a * cos30, tapeStart[1] + a * sin30];
-        const tapeEnd = [tapeMid[0], tapeMid[1] + Math.min(8, c * 0.35)];
-
-        const pts = (arr) => arr.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
-
-        svg.innerHTML = `
-          <polygon points="${pts([pLeft, pFront, pFrontB, pLeftB])}"
-                   fill="var(--box-left)" stroke="var(--box-stroke)" stroke-width="1.25" stroke-linejoin="round" />
-          <polygon points="${pts([pFront, pRight, pRightB, pFrontB])}"
-                   fill="var(--box-right)" stroke="var(--box-stroke)" stroke-width="1.25" stroke-linejoin="round" />
-          <polygon points="${pts([pTop, pRight, pFront, pLeft])}"
-                   fill="var(--box-top)" stroke="var(--box-stroke)" stroke-width="1.25" stroke-linejoin="round" />
-          <polyline points="${pts([tapeStart, tapeMid, tapeEnd])}"
-                    fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-        `;
-      }
-
-      // ======================================================================
-      // 5. SHIPPING & ARBITRAGE CALCULATION ENGINE
-      // ======================================================================
-      function readPackageInputs() {
-        const name = $('inpProductName').value.trim() || 'Artículo importado';
-        const storePrice = toNum($('inpStorePrice').value, 0);
-        const rawWeight = Math.max(0.1, toNum($('inpWeight').value, 0.1));
-        const weightLb = appState.weightUnit === 'lb' ? rawWeight : (rawWeight / LB_TO_KG);
-        const weightKg = weightLb * LB_TO_KG;
-
-        const l = Math.max(1, toNum($('inpBoxL').value, 7));
-        const w = Math.max(1, toNum($('inpBoxW').value, 7));
-        const h = Math.max(1, toNum($('inpBoxH').value, 4));
-
-        const volLb = (l * w * h) / 166;
-        const cubicFt = (l * w * h) / 1728;
-        const taxUsd = storePrice * (toNum(tariffs.usTaxPct, 0) / 100);
-
-        return { name, storePrice, taxUsd, weightLb, weightKg, l, w, h, volLb, cubicFt };
-      }
-
-      function computeCourierQuote(courierKey, mode, pkg) {
-        const cfg = tariffs[courierKey];
-        let freightUsd = 0;
-        let ruleTag = 'Peso';
-        let statusLine = '';
-        let conciseRule = '';
-
-        if (mode === 'air') {
-          // Volumetric weight applies when user expanded box accordion or when volLb exceeds real weight
-          const effectiveVolLb = appState.boxExpanded ? pkg.volLb : 0;
-          const billableLb = Math.max(pkg.weightLb, effectiveVolLb);
-          const rawAir = billableLb * cfg.airLb;
-
-          if (rawAir < cfg.airMin - 0.005) {
-            freightUsd = cfg.airMin;
-            ruleTag = 'Mínimo';
-            const maxIncludedLb = cfg.airLb > 0 ? (cfg.airMin / cfg.airLb) : 0;
-            const extraFreeLb = Math.max(0, maxIncludedLb - billableLb);
-            statusLine = extraFreeLb >= 0.15
-              ? `Cobra envío mínimo (${fmtUsd(cfg.airMin)}) · Te caben ${extraFreeLb.toFixed(1)} lb extra sin pagar más.`
-              : `Cobra envío mínimo aéreo de ${fmtUsd(cfg.airMin)}.`;
-            conciseRule = 'Mínimo';
-          } else if (effectiveVolLb > pkg.weightLb + 0.05) {
-            freightUsd = rawAir;
-            ruleTag = 'Volumétrico';
-            statusLine = `${effectiveVolLb.toFixed(2)} lb volumétricas × ${fmtUsd(cfg.airLb)}/lb (caja grande para su peso).`;
-            conciseRule = `${effectiveVolLb.toFixed(2)} lb vol × ${fmtUsd(cfg.airLb)}`;
-          } else {
-            freightUsd = rawAir;
-            ruleTag = `${pkg.weightLb.toFixed(2)} lb`;
-            statusLine = `${pkg.weightLb.toFixed(2)} lb × ${fmtUsd(cfg.airLb)}/lb.`;
-            conciseRule = `${pkg.weightLb.toFixed(2)} lb × ${fmtUsd(cfg.airLb)}`;
-          }
-        } else {
-          // Sea / Marítimo
-          const rawSea = pkg.cubicFt * cfg.seaCf;
-          if (rawSea < cfg.seaMin - 0.005) {
-            freightUsd = cfg.seaMin;
-            ruleTag = 'Mínimo';
-            const maxCf = cfg.seaCf > 0 ? (cfg.seaMin / cfg.seaCf) : 0;
-            const extraCf = Math.max(0, maxCf - pkg.cubicFt);
-            statusLine = extraCf >= 0.1
-              ? `Cobra mínimo marítimo (${fmtUsd(cfg.seaMin)}) · Cubre hasta ${maxCf.toFixed(2)} cf.`
-              : `Cobra envío mínimo marítimo de ${fmtUsd(cfg.seaMin)}.`;
-            conciseRule = 'Mínimo marítimo';
-          } else {
-            freightUsd = rawSea;
-            ruleTag = `${pkg.cubicFt.toFixed(2)} cf`;
-            statusLine = `${pkg.cubicFt.toFixed(2)} cf × ${fmtUsd(cfg.seaCf)}/cf (marítimo por volumen).`;
-            conciseRule = `${pkg.cubicFt.toFixed(2)} cf × ${fmtUsd(cfg.seaCf)}`;
-          }
-        }
-
-        const feeUsd = toNum(cfg.fee, 0);
-        const extrasUsd = pkg.taxUsd + feeUsd;
-        const totalShippingUsd = freightUsd + feeUsd;
-        const totalUsd = pkg.storePrice + pkg.taxUsd + totalShippingUsd;
-
-        return {
-          cfg,
-          freightUsd,
-          feeUsd,
-          extrasUsd,
-          totalShippingUsd,
-          totalUsd,
-          ruleTag,
-          statusLine,
-          conciseRule
-        };
-      }
-
-      function calculateAll() {
-        const pkg = readPackageInputs();
-        const activeRate = getActiveFxRate();
-        const bcvRate = Math.max(0.01, toNum(fx.bcv, 950.05));
-        const p2pRate = Math.max(0.01, toNum(fx.p2p, 1101.10));
-
-        // Dual weight & Box Accordion Subtitles
-        $('weightDualHint').textContent = `${pkg.weightLb.toFixed(2)} lb · ${pkg.weightKg.toFixed(2)} kg`;
-        $('boxSummaryTag').textContent = `${pkg.l}×${pkg.w}×${pkg.h}"`;
-        $('lblVolWeight').textContent = `Vol: ${pkg.volLb.toFixed(2)} lb`;
-        $('lblCubicFeet').textContent = `${pkg.cubicFt.toFixed(2)} cf`;
-        drawIsometricBox(pkg.l, pkg.w, pkg.h);
-
-        // Active Courier Tariff Hint
-        const activeCfg = tariffs[appState.courier];
-        $('activeTariffHint').textContent = appState.mode === 'air'
-          ? `$${activeCfg.airLb.toFixed(2)}/lb · Mín $${activeCfg.airMin.toFixed(0)}`
-          : `$${activeCfg.seaCf.toFixed(0)}/cf · Mín $${activeCfg.seaMin.toFixed(0)}`;
-
-        // Compute Quotes
-        const activeQuote = computeCourierQuote(appState.courier, appState.mode, pkg);
-        const perlaQuote = computeCourierQuote('perla', appState.mode, pkg);
-        const zoomQuote = computeCourierQuote('zoom', appState.mode, pkg);
-
-        // Section C Status Note
-        $('shippingRuleText').textContent = activeQuote.statusLine;
-
-        // Section D Result Hero Card
-        const totalVes = activeQuote.totalUsd * activeRate;
-        const rateLabel = fx.mode === 'bcv' ? 'BCV' : (fx.mode === 'p2p' ? 'USDT P2P' : 'Manual');
-
-        $('resStoreLabel').textContent = `Compra (${pkg.name})`;
-        $('resStoreUsd').textContent = fmtUsd(pkg.storePrice);
-        $('resFreightLabel').textContent = `Flete ${activeQuote.cfg.name}`;
-        $('resRuleTag').textContent = activeQuote.ruleTag;
-        $('resFreightUsd').textContent = fmtUsd(activeQuote.freightUsd);
-
-        $('resExtrasRow').classList.toggle('hidden', activeQuote.extrasUsd <= 0.005);
-        $('resExtrasUsd').textContent = fmtUsd(activeQuote.extrasUsd);
-
-        $('resRateTag').textContent = `${rateLabel} · Bs. ${fmtRate(activeRate)}`;
-        $('resHeroUsd').textContent = fmtUsd(activeQuote.totalUsd);
-        $('resHeroVes').textContent = fmtVes(totalVes);
-
-        // Smart Arbitrage One-Liner (BCV vs P2P)
-        const freightBsAtBcv = activeQuote.totalShippingUsd * bcvRate;
-        const freightInUsdtP2p = freightBsAtBcv / p2pRate;
-        const usdtSaved = activeQuote.totalShippingUsd - freightInUsdtP2p;
-
-        const arbPill = $('resArbitragePill');
-        if (fx.mode === 'bcv' && p2pRate > bcvRate * 1.01 && activeQuote.totalShippingUsd > 0) {
-          arbPill.classList.remove('hidden');
-          $('resArbitrageText').textContent = `Pagando flete a BCV equivale a ~${freightInUsdtP2p.toFixed(1)} USDT en P2P`;
-        } else {
-          arbPill.classList.add('hidden');
-        }
-
-        // Update VIEW 2: COMPARAR
-        $('cmpItemSummary').textContent = `${pkg.name} · ${fmtUsd(pkg.storePrice)}`;
-        $('cmpDimsSummary').textContent = `${pkg.weightLb.toFixed(2)} lb · ${pkg.l}×${pkg.w}×${pkg.h} in · ${appState.mode === 'air' ? 'Aéreo' : 'Marítimo'}`;
-
-        $('cmpSelectPerla').style.borderColor = appState.courier === 'perla' ? 'var(--accent)' : 'var(--border-hairline)';
-        $('cmpSelectZoom').style.borderColor = appState.courier === 'zoom' ? 'var(--accent)' : 'var(--border-hairline)';
-
-        $('cmpPerlaTotalUsd').textContent = fmtUsd(perlaQuote.totalUsd);
-        $('cmpPerlaFreight').textContent = `Flete: ${fmtUsd(perlaQuote.totalShippingUsd)} (${perlaQuote.conciseRule})`;
-        $('cmpPerlaVes').textContent = fmtVes(perlaQuote.totalUsd * activeRate);
-
-        $('cmpZoomTotalUsd').textContent = fmtUsd(zoomQuote.totalUsd);
-        $('cmpZoomFreight').textContent = `Flete: ${fmtUsd(zoomQuote.totalShippingUsd)} (${zoomQuote.conciseRule})`;
-        $('cmpZoomVes').textContent = fmtVes(zoomQuote.totalUsd * activeRate);
-
-        const diffUsd = Math.abs(perlaQuote.totalUsd - zoomQuote.totalUsd);
-        const perlaWins = perlaQuote.totalUsd < zoomQuote.totalUsd - 0.01;
-        const zoomWins = zoomQuote.totalUsd < perlaQuote.totalUsd - 0.01;
-
-        $('cmpBadgePerla').classList.toggle('hidden', !perlaWins);
-        $('cmpBadgeZoom').classList.toggle('hidden', !zoomWins);
-
-        if (perlaWins) {
-          $('cmpVerdictBox').textContent = `Para este envío de ${pkg.weightLb.toFixed(2)} lb, Perla Cargo resulta ${fmtUsd(diffUsd)} más económico que Zoom.`;
-        } else if (zoomWins) {
-          $('cmpVerdictBox').textContent = `Para ${pkg.weightLb.toFixed(2)} lb, Zoom resulta ${fmtUsd(diffUsd)} más económico porque el mínimo de Perla Cargo es ${fmtUsd(tariffs.perla.airMin)}. A partir de ${(tariffs.perla.airMin / tariffs.zoom.airLb).toFixed(1)} lb, Perla Cargo pasa a convenir más.`;
-        } else {
-          $('cmpVerdictBox').textContent = 'Ambos casilleros tienen exactamente el mismo costo para este paquete.';
-        }
-
-        const spreadPct = ((p2pRate - bcvRate) / bcvRate) * 100;
-        $('cmpSpreadBadge').textContent = `Brecha ${spreadPct >= 0 ? '+' : ''}${spreadPct.toFixed(1)}%`;
-        $('cmpNominalFreight').textContent = fmtUsd(activeQuote.totalShippingUsd);
-        $('cmpFreightInBs').textContent = `${fmtVes(freightBsAtBcv)} (BCV)`;
-        $('cmpEffectiveUsdt').textContent = `${freightInUsdtP2p.toFixed(2)} USDT`;
-        $('cmpUsdtSavings').textContent = usdtSaved > 0.05 ? `Ahorras ${fmtUsd(usdtSaved)}` : 'Sin diferencia cambiaria';
-        $('cmpRealTotalUsdt').textContent = fmtUsd(pkg.storePrice + pkg.taxUsd + freightInUsdtP2p);
-
-        return { pkg, activeQuote, activeRate, rateLabel, totalVes, bcvRate, p2pRate, freightInUsdtP2p, usdtSaved };
-      }
-
-      // ======================================================================
-      // 6. INPUTS, STEPPERS, ACCORDION & WHATSAPP SHARE
-      // ======================================================================
-      // Template Presets
-      $('presetStrip').querySelectorAll('.preset-chip').forEach((chip) => {
-        chip.addEventListener('click', () => {
-          $('presetStrip').querySelectorAll('.preset-chip').forEach((c) => c.classList.remove('active'));
-          chip.classList.add('active');
-          const p = PRESETS[chip.dataset.preset];
-          if (!p) return;
-
-          $('inpProductName').value = p.name;
-          $('inpStorePrice').value = p.price.toFixed(2);
-          const wDisplay = appState.weightUnit === 'lb' ? p.weightLb : (p.weightLb * LB_TO_KG);
-          $('inpWeight').value = wDisplay.toFixed(2);
-
-          $('inpBoxL').value = p.l;
-          $('inpBoxW').value = p.w;
-          $('inpBoxH').value = p.h;
-          document.querySelectorAll('[data-boxsize]').forEach((b) => {
-            b.classList.toggle('active', b.dataset.boxsize === p.boxSize);
-          });
-          calculateAll();
-        });
-      });
-
-      // Weight Steppers & lb|kg Toggle
-      $('btnWeightMinus').addEventListener('click', () => {
-        const step = 0.5;
-        const cur = toNum($('inpWeight').value, 0.5);
-        $('inpWeight').value = Math.max(0.1, cur - step).toFixed(2);
-        calculateAll();
-      });
-
-      $('btnWeightPlus').addEventListener('click', () => {
-        const step = 0.5;
-        const cur = toNum($('inpWeight').value, 0.5);
-        $('inpWeight').value = (cur + step).toFixed(2);
-        calculateAll();
-      });
-
-      function switchWeightUnit(unit) {
-        if (appState.weightUnit === unit) return;
-        const cur = toNum($('inpWeight').value, 1);
-        appState.weightUnit = unit;
-        $('inpWeight').value = unit === 'kg' ? (cur * LB_TO_KG).toFixed(2) : (cur / LB_TO_KG).toFixed(2);
-        $('btnUnitLb').classList.toggle('active', unit === 'lb');
-        $('btnUnitKg').classList.toggle('active', unit === 'kg');
-        $('lblWeightUnit').textContent = unit;
-        calculateAll();
-      }
-      $('btnUnitLb').addEventListener('click', () => switchWeightUnit('lb'));
-      $('btnUnitKg').addEventListener('click', () => switchWeightUnit('kg'));
-
-      // Box Dimensions Accordion (Collapsed by default)
-      $('btnToggleBoxAcc').addEventListener('click', () => {
-        appState.boxExpanded = !appState.boxExpanded;
-        $('boxAccordionBody').classList.toggle('open', appState.boxExpanded);
-        $('boxAccChevron').classList.toggle('open', appState.boxExpanded);
-        $('btnToggleBoxAcc').setAttribute('aria-expanded', String(appState.boxExpanded));
-        calculateAll();
-      });
-
-      document.querySelectorAll('[data-boxsize]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('[data-boxsize]').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          const dims = BOX_PRESETS[btn.dataset.boxsize];
-          if (!dims) return;
-          $('inpBoxL').value = dims.l;
-          $('inpBoxW').value = dims.w;
-          $('inpBoxH').value = dims.h;
-          calculateAll();
-        });
-      });
-
-      ['inpBoxL', 'inpBoxW', 'inpBoxH'].forEach((id) => {
-        $(id).addEventListener('input', () => {
-          document.querySelectorAll('[data-boxsize]').forEach((b) => b.classList.remove('active'));
-          calculateAll();
-        });
-      });
-
-      ['inpStorePrice', 'inpProductName', 'inpWeight'].forEach((id) => {
-        $(id).addEventListener('input', calculateAll);
-      });
-
-      // Courier & Transport Mode
-      function selectCourier(cKey) {
-        appState.courier = cKey;
-        document.querySelectorAll('[data-courier]').forEach((b) => {
-          b.classList.toggle('active', b.dataset.courier === cKey);
-        });
-        calculateAll();
-      }
-
-      document.querySelectorAll('[data-courier]').forEach((btn) => {
-        btn.addEventListener('click', () => selectCourier(btn.dataset.courier));
-      });
-
-      $('cmpSelectPerla').addEventListener('click', () => {
-        selectCourier('perla');
-        notify('Perla Cargo seleccionado');
-      });
-      $('cmpSelectZoom').addEventListener('click', () => {
-        selectCourier('zoom');
-        notify('Zoom Casillero seleccionado');
-      });
-
-      document.querySelectorAll('[data-mode]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          appState.mode = btn.dataset.mode;
-          document.querySelectorAll('[data-mode]').forEach((b) => {
-            b.classList.toggle('active', b.dataset.mode === appState.mode);
-          });
-          calculateAll();
-        });
-      });
-
-      // Clean Plain-Text WhatsApp Formatter (Zero broken emojis)
-      function buildWhatsappText(data) {
-        const modeTxt = appState.mode === 'air' ? 'Aereo' : 'Maritimo';
-        const lines = [
-          `*COTIZACION ESCALA - VENEZUELA*`,
-          `Articulo: ${data.pkg.name}`,
-          `Casillero: ${data.activeQuote.cfg.name} (${modeTxt})`,
-          `Peso: ${data.pkg.weightLb.toFixed(2)} lb (${data.pkg.weightKg.toFixed(2)} kg)`,
-          `------------------------------`,
-          `Compra en tienda: ${fmtUsd(data.pkg.storePrice)}`,
-          ...(data.activeQuote.extrasUsd > 0.005 ? [`Tax / Manejo: ${fmtUsd(data.activeQuote.extrasUsd)}`] : []),
-          `Flete estimado: ${fmtUsd(data.activeQuote.freightUsd)} (${data.activeQuote.ruleTag})`,
-          `------------------------------`,
-          `*TOTAL USD: ${fmtUsd(data.activeQuote.totalUsd)}*`,
-          `Total en Bs (${data.rateLabel} ${fmtRate(data.activeRate)}): *${fmtVes(data.totalVes)}*`
-        ];
-
-        if (data.usdtSaved > 0.2) {
-          lines.push(`Equivalente flete en P2P (pagando a BCV): ~${data.freightInUsdtP2p.toFixed(2)} USDT`);
-        }
-        return lines.join('\n');
-      }
-
-      function copyTextToClipboard(text, msg = 'Copiado para WhatsApp') {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          notify(msg);
-        } catch {
-          notify('No se pudo copiar');
-        }
-        document.body.removeChild(ta);
-      }
-
-      $('btnCopyWhatsapp').addEventListener('click', () => {
-        const snapshot = calculateAll();
-        copyTextToClipboard(buildWhatsappText(snapshot), 'Resumen copiado para WhatsApp');
-      });
-
-      // ======================================================================
-      // 7. SAVED QUOTES ARCHIVE (VIEW 3)
-      // ======================================================================
-      function getSavedQuotes() {
-        try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.SAVED)) || []; }
-        catch { return []; }
-      }
-
-      function setSavedQuotes(arr) {
-        try { localStorage.setItem(STORAGE_KEYS.SAVED, JSON.stringify(arr)); } catch {}
-        updateSavedBadge(arr.length);
-      }
-
-      function updateSavedBadge(count) {
-        const badge = $('navSavedBadge');
-        badge.textContent = count;
-        badge.classList.toggle('hidden', count === 0);
-      }
-
-      function renderSavedQuotes() {
-        const list = getSavedQuotes();
-        updateSavedBadge(list.length);
-        $('savedEmptyState').classList.toggle('hidden', list.length > 0);
-        $('btnClearAllSaved').classList.toggle('hidden', list.length === 0);
-
-        const activeRate = getActiveFxRate();
-        $('savedListContainer').innerHTML = list.map((q, idx) => `
-          <div class="inset-box p-3.5 flex flex-col gap-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="font-bold text-sm truncate">${escHtml(q.name)}</div>
-                <div class="num text-xs mt-0.5" style="color: var(--text-secondary);">
-                  ${escHtml(q.courierName)} · ${q.mode === 'air' ? 'Aéreo' : 'Marítimo'} · ${Number(q.weightLb).toFixed(2)} lb
-                </div>
-              </div>
-              <div class="text-right shrink-0">
-                <div class="num font-extrabold text-base" style="color: var(--accent);">${fmtUsd(q.totalUsd)}</div>
-                <div class="num text-[11px]" style="color: var(--text-muted);">${fmtVes(q.totalUsd * activeRate)}</div>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-end gap-2 pt-2" style="border-top: 1px solid var(--border-hairline);">
-              <button type="button" data-qload="${idx}" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer"
-                      style="background: var(--bg-surface); border: 1px solid var(--border-strong); color: var(--text-primary);">
-                Cargar
-              </button>
-              <button type="button" data-qcopy="${idx}" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer"
-                      style="background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent);">
-                Copiar WhatsApp
-              </button>
-              <button type="button" data-qdel="${idx}" class="icon-btn" style="width: 32px; height: 32px; color: var(--danger);"
-                      aria-label="Eliminar cotización">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      $('btnSaveQuote').addEventListener('click', () => {
-        const s = calculateAll();
-        const list = getSavedQuotes();
-        list.unshift({
-          name: s.pkg.name,
-          storePrice: s.pkg.storePrice,
-          weightLb: s.pkg.weightLb,
-          l: s.pkg.l,
-          w: s.pkg.w,
-          h: s.pkg.h,
-          courier: appState.courier,
-          courierName: s.activeQuote.cfg.name,
-          mode: appState.mode,
-          freightUsd: s.activeQuote.freightUsd,
-          extrasUsd: s.activeQuote.extrasUsd,
-          ruleTag: s.activeQuote.ruleTag,
-          totalUsd: s.activeQuote.totalUsd,
-          savedAt: Date.now()
-        });
-        setSavedQuotes(list.slice(0, 20));
-        notify('Cotización guardada');
-      });
-
-      $('savedListContainer').addEventListener('click', (e) => {
-        const btnLoad = e.target.closest('[data-qload]');
-        const btnCopy = e.target.closest('[data-qcopy]');
-        const btnDel = e.target.closest('[data-qdel]');
-        const list = getSavedQuotes();
-
-        if (btnLoad) {
-          const item = list[Number(btnLoad.dataset.qload)];
-          if (!item) return;
-          appState.weightUnit = 'lb';
-          $('btnUnitLb').classList.add('active');
-          $('btnUnitKg').classList.remove('active');
-          $('lblWeightUnit').textContent = 'lb';
-
-          $('inpProductName').value = item.name;
-          $('inpStorePrice').value = Number(item.storePrice).toFixed(2);
-          $('inpWeight').value = Number(item.weightLb).toFixed(2);
-          $('inpBoxL').value = item.l || 7;
-          $('inpBoxW').value = item.w || 7;
-          $('inpBoxH').value = item.h || 4;
-
-          selectCourier(item.courier || 'perla');
-          appState.mode = item.mode || 'air';
-          document.querySelectorAll('[data-mode]').forEach((b) => {
-            b.classList.toggle('active', b.dataset.mode === appState.mode);
-          });
-          calculateAll();
-          switchTab('calcular');
-          notify('Cotización cargada');
-        } else if (btnCopy) {
-          const item = list[Number(btnCopy.dataset.qcopy)];
-          if (!item) return;
-          const activeRate = getActiveFxRate();
-          const rateLabel = fx.mode === 'bcv' ? 'BCV' : (fx.mode === 'p2p' ? 'USDT P2P' : 'Manual');
-          const txt = [
-            `*COTIZACION ESCALA - VENEZUELA*`,
-            `Articulo: ${item.name}`,
-            `Casillero: ${item.courierName} (${item.mode === 'air' ? 'Aereo' : 'Maritimo'})`,
-            `Peso: ${Number(item.weightLb).toFixed(2)} lb`,
-            `------------------------------`,
-            `Compra en tienda: ${fmtUsd(item.storePrice)}`,
-            `Flete estimado: ${fmtUsd(item.freightUsd)} (${item.ruleTag || 'Tarifa'})`,
-            `------------------------------`,
-            `*TOTAL USD: ${fmtUsd(item.totalUsd)}*`,
-            `Total en Bs (${rateLabel} ${fmtRate(activeRate)}): *${fmtVes(item.totalUsd * activeRate)}*`
-          ].join('\n');
-          copyTextToClipboard(txt, 'Cotización copiada para WhatsApp');
-        } else if (btnDel) {
-          list.splice(Number(btnDel.dataset.qdel), 1);
-          setSavedQuotes(list);
-          renderSavedQuotes();
-        }
-      });
-
-      $('btnClearAllSaved').addEventListener('click', () => {
-        setSavedQuotes([]);
-        renderSavedQuotes();
-        notify('Historial vaciado');
-      });
-
-      // ======================================================================
-      // 8. DEDICATED TARIFAS SETTINGS TAB (VIEW 4) & PWA INSTALL
-      // ======================================================================
-      function populateTariffsForm() {
-        $('cfgPerlaAirLb').value  = tariffs.perla.airLb;
-        $('cfgPerlaAirMin').value = tariffs.perla.airMin;
-        $('cfgPerlaSeaCf').value  = tariffs.perla.seaCf;
-        $('cfgPerlaSeaMin').value = tariffs.perla.seaMin;
-        $('cfgPerlaFee').value    = tariffs.perla.fee;
-
-        $('cfgZoomAirLb').value   = tariffs.zoom.airLb;
-        $('cfgZoomAirMin').value  = tariffs.zoom.airMin;
-        $('cfgZoomSeaCf').value   = tariffs.zoom.seaCf;
-        $('cfgZoomSeaMin').value  = tariffs.zoom.seaMin;
-        $('cfgZoomFee').value     = tariffs.zoom.fee;
-
-        $('cfgCustomAirLb').value  = tariffs.custom.airLb;
-        $('cfgCustomAirMin').value = tariffs.custom.airMin;
-        $('cfgCustomSeaCf').value  = tariffs.custom.seaCf;
-        $('cfgCustomSeaMin').value = tariffs.custom.seaMin;
-
-        $('cfgUsTaxPct').value = tariffs.usTaxPct;
-        $('cfgManualFx').value = fx.manual;
-      }
-
-      $('btnApplyTariffs').addEventListener('click', () => {
-        tariffs.perla.airLb  = toNum($('cfgPerlaAirLb').value, 7.5);
-        tariffs.perla.airMin = toNum($('cfgPerlaAirMin').value, 35);
-        tariffs.perla.seaCf  = toNum($('cfgPerlaSeaCf').value, 22);
-        tariffs.perla.seaMin = toNum($('cfgPerlaSeaMin').value, 35);
-        tariffs.perla.fee    = toNum($('cfgPerlaFee').value, 0);
-
-        tariffs.zoom.airLb   = toNum($('cfgZoomAirLb').value, 11.5);
-        tariffs.zoom.airMin  = toNum($('cfgZoomAirMin').value, 15);
-        tariffs.zoom.seaCf   = toNum($('cfgZoomSeaCf').value, 24);
-        tariffs.zoom.seaMin  = toNum($('cfgZoomSeaMin').value, 35);
-        tariffs.zoom.fee     = toNum($('cfgZoomFee').value, 0);
-
-        tariffs.custom.airLb  = toNum($('cfgCustomAirLb').value, 7);
-        tariffs.custom.airMin = toNum($('cfgCustomAirMin').value, 25);
-        tariffs.custom.seaCf  = toNum($('cfgCustomSeaCf').value, 22);
-        tariffs.custom.seaMin = toNum($('cfgCustomSeaMin').value, 35);
-
-        tariffs.usTaxPct = toNum($('cfgUsTaxPct').value, 0);
-
-        const newManualFx = toNum($('cfgManualFx').value, fx.manual);
-        if (newManualFx > 0) {
-          fx.manual = newManualFx;
-          persistFx();
-          syncFxInputFromState();
-          renderFxControls();
-        }
-
-        try { localStorage.setItem(STORAGE_KEYS.TARIFFS, JSON.stringify(tariffs)); } catch {}
-        calculateAll();
-        notify('Tarifas guardadas');
-        switchTab('calcular');
-      });
-
-      $('btnResetTariffs').addEventListener('click', () => {
-        tariffs = JSON.parse(JSON.stringify(DEFAULT_TARIFFS));
-        try { localStorage.setItem(STORAGE_KEYS.TARIFFS, JSON.stringify(tariffs)); } catch {}
-        populateTariffsForm();
-        calculateAll();
-        notify('Tarifas restauradas por defecto');
-      });
-
-      // PWA Install Prompt
-      let deferredInstallPrompt = null;
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-      });
-
-      $('btnInstallPwa').addEventListener('click', async () => {
-        if (deferredInstallPrompt) {
-          deferredInstallPrompt.prompt();
-          await deferredInstallPrompt.userChoice;
-          deferredInstallPrompt = null;
-        } else {
-          $('pwaModalBackdrop').classList.add('open');
-        }
-      });
-
-      const closePwaModal = () => $('pwaModalBackdrop').classList.remove('open');
-      $('btnClosePwaModal').addEventListener('click', closePwaModal);
-      $('btnDonePwaModal').addEventListener('click', closePwaModal);
-      $('pwaModalBackdrop').addEventListener('click', (e) => {
-        if (e.target === $('pwaModalBackdrop')) closePwaModal();
-      });
-
-      // ======================================================================
-      // 9. INITIALIZE APPLICATION
-      // ======================================================================
-      setupPwa();
-      syncFxInputFromState();
-      renderFxControls();
-      updateSavedBadge(getSavedQuotes().length);
-      calculateAll();
-      syncRates(true);
-    })();
-  </script>
+  <script src="./js/app.js"></script>
 </body>
 </html>

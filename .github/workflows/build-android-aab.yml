@@ -1,0 +1,103 @@
+name: Compilar Android App Bundle (.aab) para Play Store
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Version Name (ej. 2.1.0)'
+        required: true
+        default: '2.1.0'
+      version_code:
+        description: 'Version Code entero (incrementar en cada subida, ej. 210)'
+        required: true
+        default: '210'
+
+jobs:
+  build-playstore-aab:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Configurar Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar paquetes Android SDK requeridos
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Preparar Keystore de Firma
+        working-directory: ./android-twa
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ESCALA_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ESCALA_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.ESCALA_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "Usando Keystore guardado en GitHub Secrets..."
+            echo "$KEYSTORE_BASE64" | base64 --decode > ./escala-upload-key.keystore
+          else
+            echo "Generando Keystore inicial (guardalo desde los Artifacts al terminar)..."
+            PASS="${KS_PASS:-EscalaPlay2026!}"
+            keytool -genkeypair -v \
+              -keystore ./escala-upload-key.keystore \
+              -alias escala-key \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$PASS" -keypass "${KEY_PASS:-$PASS}" \
+              -dname "CN=Marcos Jimenez, OU=EscalaVE, O=EscalaVE, L=Porlamar, S=Nueva Esparta, C=VE"
+          fi
+
+      - name: Generar proyecto Android con PWABuilder / Bubblewrap
+        working-directory: ./android-twa
+        env:
+          KS_PASS: ${{ secrets.ESCALA_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.ESCALA_KEY_PASSWORD }}
+        run: |
+          npm install -g @bubblewrap/cli
+          mkdir -p ~/.bubblewrap
+          cat <<EOF > ~/.bubblewrap/config.json
+          {
+            "jdkPath": "$JAVA_HOME",
+            "androidSdkPath": "$ANDROID_HOME"
+          }
+          EOF
+          jq '.appVersionName = "${{ inputs.version_name }}" | .appVersionCode = ${{ inputs.version_code }}' twa-manifest.json > tmp.json && mv tmp.json twa-manifest.json
+          PASS="${KS_PASS:-EscalaPlay2026!}"
+          KPASS="${KEY_PASS:-$PASS}"
+          export BUBBLEWRAP_KEYSTORE_PASSWORD="$PASS"
+          export BUBBLEWRAP_KEY_PASSWORD="$KPASS"
+          yes | bubblewrap update --manifest=./twa-manifest.json --skipVersionUpgrade || true
+          bubblewrap build --skipPwaValidation
+
+      - name: Extraer huella SHA-256 para assetlinks.json
+        working-directory: ./android-twa
+        env:
+          KS_PASS: ${{ secrets.ESCALA_KEYSTORE_PASSWORD }}
+        run: |
+          PASS="${KS_PASS:-EscalaPlay2026!}"
+          keytool -list -v -keystore ./escala-upload-key.keystore -alias escala-key -storepass "$PASS" | grep "SHA256:" > ./SHA256-HUELLA-UPLOAD-KEY.txt || true
+          base64 -w 0 ./escala-upload-key.keystore > ./KEYSTORE_BASE64_PARA_GITHUB_SECRETS.txt
+
+      - name: Subir paquete .AAB, .APK y Keystore como Artifact descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: escala-playstore-release-${{ inputs.version_name }}
+          retention-days: 14
+          path: |
+            android-twa/app-release-bundle.aab
+            android-twa/app-release-signed.apk
+            android-twa/escala-upload-key.keystore
+            android-twa/SHA256-HUELLA-UPLOAD-KEY.txt
+            android-twa/KEYSTORE_BASE64_PARA_GITHUB_SECRETS.txt
