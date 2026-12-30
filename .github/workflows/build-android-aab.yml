@@ -15,6 +15,9 @@ on:
 permissions:
   contents: read
 
+permissions:
+  contents: read
+
 jobs:
   build-playstore-aab:
     runs-on: ubuntu-latest
@@ -41,13 +44,8 @@ jobs:
 
       - name: Instalar paquetes Android SDK requeridos por Bubblewrap
         run: |
-          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "platforms;android-36" "build-tools;36.0.0"
-          mkdir -p "$SDK_ROOT/tools"
-          if [ -d "$SDK_ROOT/cmdline-tools/latest/bin" ] && [ ! -e "$SDK_ROOT/tools/bin" ]; then
-            ln -s "$SDK_ROOT/cmdline-tools/latest/bin" "$SDK_ROOT/tools/bin"
-          fi
+          yes | sdkmanager --licenses || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Preparar Keystore de Firma
         working-directory: ./android-twa
@@ -59,6 +57,7 @@ jobs:
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 --decode > ./escala-upload-key.keystore
           else
+            echo "Generando Keystore inicial (guardalo desde los Artifacts al terminar)..."
             PASS="${KS_PASS:-EscalaPlay2026!}"
             keytool -genkeypair -v \
               -keystore ./escala-upload-key.keystore \
@@ -78,21 +77,13 @@ jobs:
           npm install -g @bubblewrap/cli
 
           mkdir -p ~/.bubblewrap
-          jq -n --arg jdk "$JAVA_HOME" --arg sdk "$SDK_ROOT" \
-            '{jdkPath: $jdk, androidSdkPath: $sdk}' > ~/.bubblewrap/config.json
-
-          SERVER_PID=""
-          ICON_URL=$(jq -r '.iconUrl' twa-manifest.json)
-          if ! curl -sfI "$ICON_URL" > /dev/null; then
-            python3 -m http.server 8765 --directory .. &
-            SERVER_PID=$!
-            sleep 2
-            jq '.iconUrl = "http://127.0.0.1:8765/icons/icon-512.png" | .maskableIconUrl = "http://127.0.0.1:8765/icons/icon-maskable-512.png" | .webManifestUrl = "http://127.0.0.1:8765/manifest.json"' twa-manifest.json > tmp.json && mv tmp.json twa-manifest.json
-          fi
-
-          jq --arg vname "${{ inputs.version_name }}" --argjson vcode "${{ inputs.version_code }}" \
-            '.appVersionName = $vname | .appVersionCode = $vcode' twa-manifest.json > tmp.json && mv tmp.json twa-manifest.json
-
+          cat <<EOF > ~/.bubblewrap/config.json
+          {
+            "jdkPath": "$JAVA_HOME",
+            "androidSdkPath": "$ANDROID_HOME"
+          }
+          EOF
+          jq '.appVersionName = "${{ inputs.version_name }}" | .appVersionCode = ${{ inputs.version_code }}' twa-manifest.json > tmp.json && mv tmp.json twa-manifest.json
           PASS="${KS_PASS:-EscalaPlay2026!}"
           KPASS="${KEY_PASS:-$PASS}"
           export BUBBLEWRAP_KEYSTORE_PASSWORD="$PASS"
