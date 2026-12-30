@@ -4,48 +4,49 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: 'Version Name (ej. 2.2.0)'
+        description: 'Version Name (ej. 2.3.0)'
         required: true
-        default: '2.2.0'
+        default: '2.3.0'
       version_code:
-        description: 'Version Code entero (incrementar en cada subida, ej. 220)'
+        description: 'Version Code entero (ej. 230)'
         required: true
-        default: '220'
+        default: '230'
 
 permissions:
   contents: read
 
-permissions:
-  contents: read
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
 
 jobs:
   build-playstore-aab:
     runs-on: ubuntu-latest
     steps:
       - name: Descargar repositorio
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
-      - name: Configurar Node.js 24
-        uses: actions/setup-node@v6
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
         with:
-          node-version: '24'
-          package-manager-cache: false
+          node-version: '22'
 
       - name: Configurar Java JDK 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Configurar Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          packages: 'platform-tools'
-
-      - name: Instalar paquetes Android SDK requeridos por Bubblewrap
+      - name: Preparar Android SDK preinstalado
         run: |
-          yes | sdkmanager --licenses || true
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          SDKMGR=$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager | head -n 1)
+          yes | "$SDKMGR" --licenses > /dev/null || true
+          "$SDKMGR" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          mkdir -p "$SDK_ROOT/tools"
+          CMD_BIN=$(dirname "$SDKMGR")
+          if [ ! -e "$SDK_ROOT/tools/bin" ]; then
+            ln -s "$CMD_BIN" "$SDK_ROOT/tools/bin"
+          fi
 
       - name: Preparar Keystore de Firma
         working-directory: ./android-twa
@@ -57,7 +58,6 @@ jobs:
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 --decode > ./escala-upload-key.keystore
           else
-            echo "Generando Keystore inicial (guardalo desde los Artifacts al terminar)..."
             PASS="${KS_PASS:-EscalaPlay2026!}"
             keytool -genkeypair -v \
               -keystore ./escala-upload-key.keystore \
@@ -67,46 +67,41 @@ jobs:
               -dname "CN=Marcos Jimenez, OU=EscalaVE, O=EscalaVE, L=Porlamar, S=Nueva Esparta, C=VE"
           fi
 
-      - name: Generar y firmar paquetes Android (.AAB y .APK) con Bubblewrap
+      - name: Compilar paquetes Android (.AAB y .APK) con Bubblewrap
         working-directory: ./android-twa
         env:
           KS_PASS: ${{ secrets.ESCALA_KEYSTORE_PASSWORD }}
           KEY_PASS: ${{ secrets.ESCALA_KEY_PASSWORD }}
         run: |
-          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           npm install -g @bubblewrap/cli
-
           mkdir -p ~/.bubblewrap
-          cat <<EOF > ~/.bubblewrap/config.json
-          {
-            "jdkPath": "$JAVA_HOME",
-            "androidSdkPath": "$ANDROID_HOME"
-          }
-          EOF
-          jq '.appVersionName = "${{ inputs.version_name }}" | .appVersionCode = ${{ inputs.version_code }}' twa-manifest.json > tmp.json && mv tmp.json twa-manifest.json
+          jq -n --arg jdk "$JAVA_HOME" --arg sdk "$SDK_ROOT" \
+            '{jdkPath: $jdk, androidSdkPath: $sdk}' > ~/.bubblewrap/config.json
+
+          SERVER_PID=""
+          ICON_URL=$(jq -r '.iconUrl' twa-manifest.json)
+          if ! curl -sfI "$ICON_URL" > /dev/null; then
+            python3 -m http.server 8765 --directory .. &
+            SERVER_PID=$!
+            sleep 2
+            jq '.iconUrl = "http://127.0.0.1:8765/icons/icon-512.png" | .maskableIconUrl = "http://127.0.0.1:8765/icons/icon-maskable-512.png" | .webManifestUrl = "http://127.0.0.1:8765/manifest.json"' twa-manifest.json > tmp.json && mv tmp.json twa-manifest.json
+          fi
+
+          jq --arg vname "${{ inputs.version_name }}" --argjson vcode "${{ inputs.version_code }}" \
+            '.appVersionName = $vname | .appVersionCode = $vcode' twa-manifest.json > tmp.json && mv tmp.json twa-manifest.json
+
           PASS="${KS_PASS:-EscalaPlay2026!}"
-          KPASS="${KEY_PASS:-$PASS}"
           export BUBBLEWRAP_KEYSTORE_PASSWORD="$PASS"
-          export BUBBLEWRAP_KEY_PASSWORD="$KPASS"
+          export BUBBLEWRAP_KEY_PASSWORD="${KEY_PASS:-$PASS}"
 
           bubblewrap update --manifest=./twa-manifest.json --skipVersionUpgrade
           bubblewrap build --skipPwaValidation
 
-          if [ -n "$SERVER_PID" ]; then
-            kill "$SERVER_PID" || true
-          fi
+          if [ -n "$SERVER_PID" ]; then kill "$SERVER_PID" || true; fi
 
-      - name: Extraer huella SHA-256 para assetlinks.json
-        working-directory: ./android-twa
-        env:
-          KS_PASS: ${{ secrets.ESCALA_KEYSTORE_PASSWORD }}
-        run: |
-          PASS="${KS_PASS:-EscalaPlay2026!}"
-          keytool -list -v -keystore ./escala-upload-key.keystore -alias escala-key -storepass "$PASS" | grep "SHA256:" > ./SHA256-HUELLA-UPLOAD-KEY.txt || true
-          base64 -w 0 ./escala-upload-key.keystore > ./KEYSTORE_BASE64_PARA_GITHUB_SECRETS.txt
-
-      - name: Subir paquete .AAB, .APK y Keystore como Artifact descargable
-        uses: actions/upload-artifact@v6
+      - name: Subir paquete .AAB, .APK y Keystore como Artifact
+        uses: actions/upload-artifact@v4
         with:
           name: escala-playstore-release-${{ inputs.version_name }}
           retention-days: 14
@@ -114,5 +109,3 @@ jobs:
             android-twa/app-release-bundle.aab
             android-twa/app-release-signed.apk
             android-twa/escala-upload-key.keystore
-            android-twa/SHA256-HUELLA-UPLOAD-KEY.txt
-            android-twa/KEYSTORE_BASE64_PARA_GITHUB_SECRETS.txt
