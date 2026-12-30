@@ -1,6 +1,6 @@
 /* ==========================================================================
-   ESCALA v2.1 — Core Application Engine (Play Store TWA & PWA Ready)
-   100% Local Privacy · Offline Resilient · Editable Courier Profiles
+   ESCALA v2.2 — Core Application Engine
+   Zero-Overflow UI · Single-Courier Tariff Editor · Offline Resilient
    ========================================================================== */
 
 (function () {
@@ -16,7 +16,7 @@
   const DEFAULT_TARIFFS = {
     perla: {
       id: 'perla',
-      name: 'Perla Cargo (Ref.)',
+      name: 'Perla Cargo',
       shortName: 'Perla Cargo',
       airRateLb: 7.50,
       airMinUsd: 35.00,
@@ -28,7 +28,7 @@
     },
     zoom: {
       id: 'zoom',
-      name: 'Zoom Casillero (Ref.)',
+      name: 'Zoom Casillero',
       shortName: 'Zoom',
       airRateLb: 8.50,
       airMinUsd: 17.00,
@@ -53,32 +53,33 @@
   };
 
   const QUICK_PRESETS = [
-    { id: 'minipc', label: 'Mini PC · 3 lb', title: 'Mini PC Multifuncional', price: 93.57, weightLb: 3.0, l: 7, w: 7, h: 4 },
-    { id: 'phone', label: 'Smartphone · 1.2 lb', title: 'Smartphone + Accesorios', price: 249.00, weightLb: 1.2, l: 8, w: 5, h: 3 },
-    { id: 'laptop', label: 'Laptop · 5.5 lb', title: 'Laptop 14 pulgadas', price: 520.00, weightLb: 5.5, l: 16, w: 12, h: 4 },
-    { id: 'shoes', label: 'Calzado · 2.8 lb', title: 'Par de Zapatos Deportivos', price: 68.00, weightLb: 2.8, l: 13, w: 9, h: 5 },
-    { id: 'consolidated', label: 'Caja Grande · 18 lb', title: 'Compra Consolidada Hogar', price: 185.00, weightLb: 18.0, l: 18, w: 14, h: 12 }
+    { id: 'minipc', label: 'Mini PC', title: 'Mini PC', price: 93.57, weightLb: 3.0, l: 7, w: 7, h: 4 },
+    { id: 'phone', label: 'Teléfono', title: 'Smartphone', price: 249.00, weightLb: 1.2, l: 8, w: 5, h: 3 },
+    { id: 'laptop', label: 'Laptop', title: 'Laptop 14"', price: 520.00, weightLb: 5.5, l: 16, w: 12, h: 4 },
+    { id: 'shoes', label: 'Calzado', title: 'Zapatos', price: 68.00, weightLb: 2.8, l: 13, w: 9, h: 5 },
+    { id: 'consolidated', label: 'Caja 18 lb', title: 'Caja Consolidada', price: 185.00, weightLb: 18.0, l: 18, w: 14, h: 12 }
   ];
 
   const state = {
     activeTab: 'calc',
-    rateMode: 'bcv', // 'bcv' | 'paralelo' | 'manual'
+    rateMode: 'bcv',
     rates: {
-      bcv: 95.50,
-      paralelo: 112.00,
-      manual: 95.50,
+      bcv: 950.05,
+      paralelo: 1101.06,
+      manual: 950.05,
       updatedAt: null,
       isLive: false
     },
     courier: 'perla',
-    modality: 'air', // 'air' | 'sea'
-    itemTitle: 'Mini PC Multifuncional',
+    editingCourier: 'perla',
+    modality: 'air',
+    itemTitle: 'Mini PC',
     storePriceUsd: 93.57,
     usTaxPct: 0,
     extraFeeUsd: 0,
-    weightUnit: 'lb', // 'lb' | 'kg'
+    weightUnit: 'lb',
     weightLb: 3.00,
-    dimUnit: 'in', // 'in' | 'cm'
+    dimUnit: 'in',
     dimLIn: 7.0,
     dimWIn: 7.0,
     dimHIn: 4.0,
@@ -89,7 +90,6 @@
     deferredInstallPrompt: null
   };
 
-  // --- Helpers ---
   const LB_PER_KG = 2.20462262;
   const CM_PER_IN = 2.54;
 
@@ -120,64 +120,48 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
   }
 
-  // --- Storage Load / Save ---
   function loadPersistedState() {
     try {
       const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
-      if (savedTheme === 'light' || savedTheme === 'dark') {
-        applyTheme(savedTheme);
-      }
+      if (savedTheme === 'light' || savedTheme === 'dark') applyTheme(savedTheme);
+
       const savedRates = JSON.parse(localStorage.getItem(STORAGE_KEYS.RATES) || 'null');
       if (savedRates && savedRates.bcv > 0) {
         state.rates = Object.assign({}, state.rates, savedRates, { isLive: false });
       }
+
       const savedTariffs = JSON.parse(localStorage.getItem(STORAGE_KEYS.TARIFFS) || 'null');
       if (savedTariffs && savedTariffs.perla && savedTariffs.zoom) {
-        state.tariffs = Object.assign({}, DEFAULT_TARIFFS, savedTariffs);
+        state.tariffs = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_TARIFFS)), savedTariffs);
       }
+
       const savedHistory = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
-      if (Array.isArray(savedHistory)) {
-        state.history = savedHistory;
-      }
-    } catch (e) {
-      console.warn('Storage read fallback', e);
-    }
+      if (Array.isArray(savedHistory)) state.history = savedHistory;
+    } catch (_) {}
   }
 
   function saveRates() {
-    try {
-      localStorage.setItem(STORAGE_KEYS.RATES, JSON.stringify(state.rates));
-    } catch (_) {}
+    try { localStorage.setItem(STORAGE_KEYS.RATES, JSON.stringify(state.rates)); } catch (_) {}
   }
 
   function saveTariffs() {
-    try {
-      localStorage.setItem(STORAGE_KEYS.TARIFFS, JSON.stringify(state.tariffs));
-    } catch (_) {}
+    try { localStorage.setItem(STORAGE_KEYS.TARIFFS, JSON.stringify(state.tariffs)); } catch (_) {}
   }
 
   function saveHistory() {
-    try {
-      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history));
-    } catch (_) {}
+    try { localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history)); } catch (_) {}
   }
 
-  // --- Theme ---
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'light' ? '#F1F5F9' : '#07090E');
-    }
-    try {
-      localStorage.setItem(STORAGE_KEYS.THEME, theme);
-    } catch (_) {}
+    if (metaTheme) metaTheme.setAttribute('content', theme === 'light' ? '#EEF2F6' : '#07090E');
+    try { localStorage.setItem(STORAGE_KEYS.THEME, theme); } catch (_) {}
   }
 
-  // --- Live Exchange Rate Sync (Multi-source + Timeout + Offline Cache) ---
   async function fetchWithTimeout(url, ms = 6000) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), ms);
@@ -212,7 +196,6 @@
         }
       }
     } catch (_) {
-      // Fallback endpoint
       try {
         const oficialOnly = await fetchWithTimeout('https://ve.dolarapi.com/v1/dolares/oficial');
         if (oficialOnly && Number(oficialOnly.promedio) > 0) {
@@ -225,20 +208,16 @@
 
     if (updated) {
       state.rates.isLive = true;
-      if (!state.rates.manual || state.rates.manual === 95.50) {
-        state.rates.manual = state.rates.bcv;
-      }
       saveRates();
-      if (manualTrigger) showToast('Tasa sincronizada correctamente');
+      if (manualTrigger) showToast('Tasa BCV al día: Bs. ' + fmtNum(state.rates.bcv, 2));
     } else if (manualTrigger) {
-      showToast('Sin conexión: usando última tasa guardada');
+      showToast('Sin red: usando última tasa guardada');
     }
 
     if (btn) btn.classList.remove('spinning');
     renderAll();
   }
 
-  // --- Core Shipping Calculation Engine ---
   function computeQuote(courierId, modality, params = {}) {
     const profile = state.tariffs[courierId] || state.tariffs.perla;
     const storeUsd = Math.max(0, Number(params.storePriceUsd ?? state.storePriceUsd) || 0);
@@ -256,30 +235,29 @@
 
     let freightUsd = 0;
     let ruleLabel = '';
-    let billableLb = Math.max(realLb, volLb);
+    const billableLb = Math.max(realLb, volLb);
     let freeExtraLb = 0;
 
     if (modality === 'air') {
       const rawAir = billableLb * profile.airRateLb;
       if (rawAir < profile.airMinUsd) {
         freightUsd = profile.airMinUsd;
-        ruleLabel = 'Tarifa mínima aérea';
+        ruleLabel = 'Mín. ' + fmtUsd(profile.airMinUsd);
         if (profile.airRateLb > 0) {
-          const maxCoveredLb = profile.airMinUsd / profile.airRateLb;
-          freeExtraLb = Math.max(0, maxCoveredLb - billableLb);
+          freeExtraLb = Math.max(0, (profile.airMinUsd / profile.airRateLb) - billableLb);
         }
       } else {
         freightUsd = rawAir;
-        ruleLabel = volLb > realLb ? 'Peso volumétrico' : 'Peso real (' + fmtNum(realLb, 2) + ' lb)';
+        ruleLabel = volLb > realLb ? 'Volumétrico ' + fmtNum(volLb, 1) + ' lb' : fmtNum(realLb, 2) + ' lb';
       }
     } else {
       const rawSea = cubicFeet * profile.seaRateCf;
       if (rawSea < profile.seaMinUsd) {
         freightUsd = profile.seaMinUsd;
-        ruleLabel = 'Tarifa mínima marítima';
+        ruleLabel = 'Mín. ' + fmtUsd(profile.seaMinUsd);
       } else {
         freightUsd = rawSea;
-        ruleLabel = fmtNum(cubicFeet, 2) + ' ft³ marítimo';
+        ruleLabel = fmtNum(cubicFeet, 2) + ' ft³';
       }
     }
 
@@ -294,27 +272,21 @@
     const grandTotalBs = grandTotalUsd * activeRate;
     const freightBsBcv = freightUsd * bcvRate;
 
-    // Optimization calculation when paying courier Bs invoice at BCV using Reference currency
     let effectiveFreightUsd = freightUsd;
     let freightSavingsUsd = 0;
     if (refRate > bcvRate && freightUsd > 0) {
       effectiveFreightUsd = freightBsBcv / refRate;
       freightSavingsUsd = Math.max(0, freightUsd - effectiveFreightUsd);
     }
-    const effectiveGrandTotalUsd = storeTotalUsd + effectiveFreightUsd;
 
     return {
       profile,
       modality,
-      storeUsd,
-      taxUsd,
-      extraUsd,
       storeTotalUsd,
       realLb,
       realKg: realLb / LB_PER_KG,
       volLb,
       cubicFeet,
-      billableLb,
       freeExtraLb,
       freightUsd,
       ruleLabel,
@@ -323,12 +295,10 @@
       freightBsBcv,
       effectiveFreightUsd,
       freightSavingsUsd,
-      effectiveGrandTotalUsd,
       eta: modality === 'air' ? profile.airEta : profile.seaEta
     };
   }
 
-  // --- Isometric SVG Wireframe Updater ---
   function renderIsometricSvg() {
     const svg = document.getElementById('isoBoxSvg');
     if (!svg) return;
@@ -339,91 +309,63 @@
     const nl = (l / maxDim) * 26 + 8;
     const nw = (w / maxDim) * 26 + 8;
     const nh = (h / maxDim) * 26 + 8;
-
-    const cx = 55;
-    const cy = 54;
-    const cos30 = 0.866;
-    const sin30 = 0.5;
+    const cx = 55, cy = 54, cos30 = 0.866, sin30 = 0.5;
 
     function pt(x, y, z) {
-      const px = cx + (x - y) * cos30;
-      const py = cy + (x + y) * sin30 - z;
-      return `${px.toFixed(1)},${py.toFixed(1)}`;
+      return `${(cx + (x - y) * cos30).toFixed(1)},${(cy + (x + y) * sin30 - z).toFixed(1)}`;
     }
 
-    const topPts = [pt(0, 0, nh), pt(nl, 0, nh), pt(nl, nw, nh), pt(0, nw, nh)].join(' ');
-    const leftPts = [pt(0, nw, nh), pt(nl, nw, nh), pt(nl, nw, 0), pt(0, nw, 0)].join(' ');
-    const rightPts = [pt(nl, nw, nh), pt(nl, 0, nh), pt(nl, 0, 0), pt(nl, nw, 0)].join(' ');
-    const tapePts = [
-      pt(nl * 0.42, 0, nh),
-      pt(nl * 0.58, 0, nh),
-      pt(nl * 0.58, nw, nh),
-      pt(nl * 0.42, nw, nh)
-    ].join(' ');
-
     svg.innerHTML = `
-      <polygon points="${leftPts}" fill="rgba(148,163,184,0.18)" stroke="currentColor" stroke-width="1.4" />
-      <polygon points="${rightPts}" fill="rgba(148,163,184,0.09)" stroke="currentColor" stroke-width="1.4" />
-      <polygon points="${topPts}" fill="rgba(255,90,31,0.22)" stroke="#FF5A1F" stroke-width="1.5" />
-      <polygon points="${tapePts}" fill="#FF5A1F" opacity="0.85" />
+      <polygon points="${[pt(0, nw, nh), pt(nl, nw, nh), pt(nl, nw, 0), pt(0, nw, 0)].join(' ')}" fill="rgba(148,163,184,0.18)" stroke="currentColor" stroke-width="1.5" />
+      <polygon points="${[pt(nl, nw, nh), pt(nl, 0, nh), pt(nl, 0, 0), pt(nl, nw, 0)].join(' ')}" fill="rgba(148,163,184,0.09)" stroke="currentColor" stroke-width="1.5" />
+      <polygon points="${[pt(0, 0, nh), pt(nl, 0, nh), pt(nl, nw, nh), pt(0, nw, nh)].join(' ')}" fill="rgba(255,90,31,0.22)" stroke="#FF5A1F" stroke-width="1.6" />
+      <polygon points="${[pt(nl * 0.42, 0, nh), pt(nl * 0.58, 0, nh), pt(nl * 0.58, nw, nh), pt(nl * 0.42, nw, nh)].join(' ')}" fill="#FF5A1F" opacity="0.85" />
     `;
   }
 
-  // --- Render Functions ---
   function renderRateStrip() {
     document.querySelectorAll('[data-rate-mode]').forEach(btn => {
-      const mode = btn.getAttribute('data-rate-mode');
-      btn.classList.toggle('active', mode === state.rateMode);
+      btn.classList.toggle('active', btn.getAttribute('data-rate-mode') === state.rateMode);
     });
 
     document.getElementById('segBcvVal').textContent = 'Bs. ' + fmtNum(state.rates.bcv, 2);
     document.getElementById('segParVal').textContent = 'Bs. ' + fmtNum(state.rates.paralelo, 2);
+    document.getElementById('segManVal').textContent = state.rateMode === 'manual'
+      ? 'Bs. ' + fmtNum(state.rates.manual, 2)
+      : 'Editar';
 
-    const rateInput = document.getElementById('activeRateInput');
-    if (document.activeElement !== rateInput) {
-      rateInput.value = fmtNum(getActiveRate(), 2);
+    const drawer = document.getElementById('manualRateDrawer');
+    drawer.classList.toggle('open', state.rateMode === 'manual');
+
+    const manInput = document.getElementById('manualRateInput');
+    if (document.activeElement !== manInput) {
+      manInput.value = fmtNum(state.rates.manual, 2);
     }
 
     const dot = document.getElementById('rateStatusDot');
-    const txt = document.getElementById('rateStatusText');
-    if (state.rates.isLive) {
-      dot.className = 'status-dot';
-      txt.textContent = 'BCV sincronizado · Brecha ref: +' +
-        fmtNum(Math.max(0, ((state.rates.paralelo - state.rates.bcv) / state.rates.bcv) * 100), 1) + '%';
-    } else {
-      dot.className = 'status-dot cached';
-      txt.textContent = 'Modo local / caché · Editable manualmente';
-    }
+    dot.className = state.rates.isLive ? 'status-dot' : 'status-dot cached';
   }
 
   function renderCalculator() {
-    // Courier & Modality buttons
+    const activeProfile = state.tariffs[state.courier] || state.tariffs.perla;
+
     document.querySelectorAll('[data-courier]').forEach(b => {
-      const id = b.getAttribute('data-courier');
-      b.classList.toggle('active', id === state.courier);
-      const sub = b.querySelector('.seg-sub');
-      if (sub && state.tariffs[id]) {
-        sub.textContent = state.modality === 'air'
-          ? '$' + fmtNum(state.tariffs[id].airRateLb, 2) + '/lb'
-          : '$' + fmtNum(state.tariffs[id].seaRateCf, 0) + '/ft³';
-      }
+      b.classList.toggle('active', b.getAttribute('data-courier') === state.courier);
     });
+
+    document.getElementById('lblModAir').textContent = 'Aéreo · $' + fmtNum(activeProfile.airRateLb, 2) + '/lb';
+    document.getElementById('lblModSea').textContent = 'Marítimo · $' + fmtNum(activeProfile.seaRateCf, 0) + '/ft³';
 
     document.querySelectorAll('[data-modality]').forEach(b => {
       b.classList.toggle('active', b.getAttribute('data-modality') === state.modality);
     });
 
-    // Presets
     document.querySelectorAll('[data-preset]').forEach(c => {
       c.classList.toggle('active', c.getAttribute('data-preset') === state.activePreset);
     });
 
-    // Inputs
     const priceEl = document.getElementById('inputStorePrice');
     if (document.activeElement !== priceEl) priceEl.value = state.storePriceUsd;
-
-    const titleEl = document.getElementById('inputItemTitle');
-    if (document.activeElement !== titleEl) titleEl.value = state.itemTitle;
 
     const weightEl = document.getElementById('inputWeight');
     if (document.activeElement !== weightEl) {
@@ -431,12 +373,10 @@
       weightEl.value = Number(dispW.toFixed(2));
     }
     document.getElementById('btnWeightUnit').textContent = state.weightUnit.toUpperCase();
-    const eqText = state.weightUnit === 'lb'
+    document.getElementById('weightEquivLabel').textContent = state.weightUnit === 'lb'
       ? fmtNum(state.weightLb / LB_PER_KG, 2) + ' kg'
       : fmtNum(state.weightLb, 2) + ' lb';
-    document.getElementById('weightEquivLabel').textContent = 'Equivale a ' + eqText;
 
-    // Dimensions
     const factor = state.dimUnit === 'in' ? 1 : CM_PER_IN;
     const elL = document.getElementById('dimL');
     const elW = document.getElementById('dimW');
@@ -444,7 +384,7 @@
     if (document.activeElement !== elL) elL.value = Number((state.dimLIn * factor).toFixed(1));
     if (document.activeElement !== elW) elW.value = Number((state.dimWIn * factor).toFixed(1));
     if (document.activeElement !== elH) elH.value = Number((state.dimHIn * factor).toFixed(1));
-    document.getElementById('btnDimUnit').textContent = state.dimUnit === 'in' ? 'PULG (in)' : 'CM';
+    document.getElementById('btnDimUnit').textContent = state.dimUnit.toUpperCase();
 
     renderIsometricSvg();
 
@@ -453,36 +393,29 @@
     document.getElementById('isoVolLb').textContent = fmtNum(q.volLb, 2) + ' lb';
     document.getElementById('isoCubicFt').textContent = fmtNum(q.cubicFeet, 2) + ' ft³';
 
-    // Smart Minimum Capacity Banner
-    const insightEl = document.getElementById('minCapacityBanner');
-    const insightTxt = document.getElementById('minCapacityText');
-    if (state.modality === 'air' && q.freeExtraLb >= 0.25) {
-      insightEl.style.display = 'flex';
-      insightTxt.innerHTML = `<strong>Capacidad disponible en tu tarifa mínima:</strong> puedes agregar hasta <strong>+${fmtNum(q.freeExtraLb, 2)} lb (${fmtNum(q.freeExtraLb / LB_PER_KG, 2)} kg)</strong> adicionales pagando el mismo flete de ${fmtUsd(q.freightUsd)}.`;
-    } else {
-      insightEl.style.display = 'none';
-    }
-
-    // Hero Results
+    const rateTag = state.rateMode === 'bcv' ? 'BCV' : state.rateMode === 'paralelo' ? 'Ref.' : 'Manual';
     document.getElementById('heroCourierLabel').textContent =
       q.profile.shortName.toUpperCase() + ' · ' + (state.modality === 'air' ? 'AÉREO' : 'MARÍTIMO');
     document.getElementById('heroRulePill').textContent = q.ruleLabel;
     document.getElementById('heroTotalUsd').textContent = fmtUsd(q.grandTotalUsd);
-    document.getElementById('heroTotalBs').textContent = fmtBs(q.grandTotalBs) +
-      ' (' + (state.rateMode === 'bcv' ? 'BCV' : state.rateMode === 'paralelo' ? 'Ref.' : 'Manual') + ')';
+    document.getElementById('heroTotalBs').textContent = fmtBs(q.grandTotalBs) + ' (' + rateTag + ')';
 
     document.getElementById('bkStore').textContent = fmtUsd(q.storeTotalUsd);
-    document.getElementById('bkFreight').textContent = fmtUsd(q.freightUsd);
-    document.getElementById('bkFreightBsBcv').textContent = fmtBs(q.freightBsBcv);
     document.getElementById('bkEta').textContent = q.eta;
+    document.getElementById('bkFreight').textContent = fmtUsd(q.freightUsd);
+    document.getElementById('bkFreightBs').textContent = fmtBs(q.freightBsBcv) + ' BCV';
 
-    const optBox = document.getElementById('optArbitrageBox');
-    if (q.freightSavingsUsd >= 0.35) {
-      optBox.style.display = 'flex';
-      document.getElementById('optEffectiveText').innerHTML =
-        `Pagando el flete en Bs. a tasa BCV (${fmtBs(q.freightBsBcv)}), el envío equivale a <span class="opt-highlight">${fmtUsd(q.effectiveFreightUsd)}</span> a tasa de referencia (ahorro estimado de <span class="opt-highlight">${fmtUsd(q.freightSavingsUsd)}</span> · Total efectivo: <span class="opt-highlight">${fmtUsd(q.effectiveGrandTotalUsd)}</span>).`;
+    // Single non-redundant Smart Tip (prioritizes free extra lbs, else BCV savings)
+    const tipBox = document.getElementById('smartTipBox');
+    const tipTxt = document.getElementById('smartTipText');
+    if (state.modality === 'air' && q.freeExtraLb >= 0.3) {
+      tipBox.classList.add('show');
+      tipTxt.innerHTML = `Te caben <strong>+${fmtNum(q.freeExtraLb, 2)} lb</strong> extra pagando el mismo flete mínimo.`;
+    } else if (q.freightSavingsUsd >= 0.5) {
+      tipBox.classList.add('show');
+      tipTxt.innerHTML = `Pagando el flete en Bs. BCV equivale a <strong>${fmtUsd(q.effectiveFreightUsd)}</strong> a tasa ref. (ahorras <strong>${fmtUsd(q.freightSavingsUsd)}</strong>).`;
     } else {
-      optBox.style.display = 'none';
+      tipBox.classList.remove('show');
     }
   }
 
@@ -490,47 +423,38 @@
     const container = document.getElementById('compareList');
     if (!container) return;
 
+    document.getElementById('compareSummaryBadge').textContent =
+      fmtUsd(state.storePriceUsd) + ' · ' + fmtNum(state.weightLb, 2) + ' lb';
+
     const scenarios = [
       computeQuote('perla', 'air'),
       computeQuote('zoom', 'air'),
+      computeQuote('custom', 'air'),
       computeQuote('perla', 'sea'),
-      computeQuote('zoom', 'sea'),
-      computeQuote('custom', state.modality)
+      computeQuote('zoom', 'sea')
     ];
 
     scenarios.sort((a, b) => a.grandTotalUsd - b.grandTotalUsd);
-    const bestPrice = scenarios[0].grandTotalUsd;
 
     container.innerHTML = scenarios.map((sc, idx) => {
       const isWinner = idx === 0;
-      const diff = sc.grandTotalUsd - bestPrice;
-      const modName = sc.modality === 'air' ? 'Aéreo Express' : 'Marítimo Consolidado';
+      const modName = sc.modality === 'air' ? 'Aéreo' : 'Marítimo';
       return `
         <div class="compare-card ${isWinner ? 'winner' : ''}">
-          ${isWinner ? '<span class="winner-tag">Opción más económica</span>' : ''}
-          <div class="compare-head">
-            <div>
-              <div style="font-weight:700;font-size:0.96rem;">${sc.profile.name}</div>
-              <div style="font-size:0.76rem;color:var(--text-secondary);">${modName} · ${sc.eta}</div>
+          <div class="compare-row-top">
+            <div style="min-width:0;">
+              ${isWinner ? '<span class="winner-pill">Mejor precio</span>' : ''}
+              <div style="font-weight:700;font-size:0.9rem;">${sc.profile.shortName} · ${modName}</div>
+              <div style="font-size:0.73rem;color:var(--text-secondary);">Flete ${fmtUsd(sc.freightUsd)} (${sc.ruleLabel}) · ${sc.eta}</div>
             </div>
-            <div style="text-align:right;">
-              <div class="compare-price">${fmtUsd(sc.grandTotalUsd)}</div>
-              <div style="font-family:var(--font-mono);font-size:0.74rem;color:var(--accent);">${fmtBs(sc.grandTotalBs)}</div>
-            </div>
-          </div>
-          <div class="breakdown-list" style="padding:8px 10px;">
-            <div class="breakdown-row">
-              <span>Flete (${sc.ruleLabel})</span>
-              <strong>${fmtUsd(sc.freightUsd)}</strong>
-            </div>
-            <div class="breakdown-row">
-              <span>Diferencia vs. mejor opción</span>
-              <strong>${isWinner ? 'Mejor tarifa' : '+' + fmtUsd(diff)}</strong>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-family:var(--font-mono);font-size:1.14rem;font-weight:800;">${fmtUsd(sc.grandTotalUsd)}</div>
+              <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--accent);">${fmtBs(sc.grandTotalBs)}</div>
             </div>
           </div>
-          <button type="button" class="btn-secondary" style="min-height:42px;width:100%;"
+          <button type="button" class="btn-secondary" style="height:36px;width:100%;font-size:0.76rem;"
             data-apply-courier="${sc.profile.id}" data-apply-mod="${sc.modality}">
-            Seleccionar en Calculadora
+            Usar esta tarifa
           </button>
         </div>
       `;
@@ -542,7 +466,7 @@
         state.modality = btn.getAttribute('data-apply-mod');
         switchTab('calc');
         renderAll();
-        showToast('Casillero aplicado en calculadora');
+        showToast('Casillero aplicado');
       });
     });
   }
@@ -559,77 +483,66 @@
     if (!listEl) return;
 
     if (state.history.length === 0) {
-      consBox.style.display = 'none';
+      consBox.classList.remove('show');
       listEl.innerHTML = `
-        <div class="card" style="text-align:center;padding:28px 16px;color:var(--text-secondary);">
-          <div style="font-weight:700;color:var(--text-primary);margin-bottom:4px;">Sin cotizaciones guardadas</div>
-          <div style="font-size:0.8rem;">Guarda paquetes desde la pestaña Calcular para compararlos o simular un solo envío consolidado.</div>
+        <div class="card" style="text-align:center;padding:24px 14px;color:var(--text-secondary);font-size:0.79rem;">
+          Guarda paquetes desde <strong>Calcular</strong> para compararlos o simular un envío consolidado.
         </div>
       `;
       return;
     }
 
-    // Consolidator calculation for selected items
     const selected = state.history.filter(item => state.selectedHistoryIds.includes(item.id));
     if (selected.length >= 2) {
       const sumStore = selected.reduce((acc, i) => acc + (Number(i.storeTotalUsd) || 0), 0);
       const sumWeightLb = selected.reduce((acc, i) => acc + (Number(i.weightLb) || 0), 0);
       const sumSeparateFreight = selected.reduce((acc, i) => acc + (Number(i.freightUsd) || 0), 0);
-      const consolidatedQuote = computeQuote(state.courier, state.modality, {
+      const cq = computeQuote(state.courier, state.modality, {
         storePriceUsd: sumStore,
         usTaxPct: 0,
         extraFeeUsd: 0,
         weightLb: sumWeightLb,
-        dimLIn: 0,
-        dimWIn: 0,
-        dimHIn: 0
+        dimLIn: 0, dimWIn: 0, dimHIn: 0
       });
-      const savedByConsolidating = Math.max(0, sumSeparateFreight - consolidatedQuote.freightUsd);
-      consBox.style.display = 'flex';
+      const savedUsd = Math.max(0, sumSeparateFreight - cq.freightUsd);
+      consBox.classList.add('show');
       consBox.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:0.74rem;font-weight:700;text-transform:uppercase;color:var(--emerald);">
-            Simulación Consolidado (${selected.length} paquetes)
-          </span>
-          <span class="card-badge">${fmtNum(sumWeightLb, 2)} lb totales</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.72rem;font-weight:700;color:var(--emerald);">
+          <span>CONSOLIDADO (${selected.length} PAQUETES)</span>
+          <span style="font-family:var(--font-mono);">${fmtNum(sumWeightLb, 2)} lb</span>
         </div>
-        <div style="font-family:var(--font-mono);font-size:1.35rem;font-weight:800;">
-          Total juntos: ${fmtUsd(consolidatedQuote.grandTotalUsd)}
+        <div style="font-family:var(--font-mono);font-size:1.22rem;font-weight:800;">
+          Total juntos: ${fmtUsd(cq.grandTotalUsd)}
         </div>
-        <div style="font-size:0.78rem;color:var(--text-secondary);">
-          Flete consolidado en ${consolidatedQuote.profile.shortName}: <strong>${fmtUsd(consolidatedQuote.freightUsd)}</strong>
-          (por separado pagarías <strong>${fmtUsd(sumSeparateFreight)}</strong>).
-          ${savedByConsolidating > 0 ? `<br><span style="color:var(--emerald);font-weight:700;">Ahorro por consolidar: ${fmtUsd(savedByConsolidating)}</span>` : ''}
+        <div style="font-size:0.74rem;color:var(--text-secondary);">
+          Un solo flete de <strong>${fmtUsd(cq.freightUsd)}</strong> en lugar de ${fmtUsd(sumSeparateFreight)}.
+          ${savedUsd > 0 ? ` <strong style="color:var(--emerald);">Ahorras ${fmtUsd(savedUsd)}</strong>` : ''}
         </div>
       `;
     } else {
-      consBox.style.display = 'none';
+      consBox.classList.remove('show');
     }
 
     listEl.innerHTML = state.history.map(item => {
       const checked = state.selectedHistoryIds.includes(item.id) ? 'checked' : '';
       return `
         <div class="saved-item">
-          <div class="saved-left">
-            <input type="checkbox" class="check-box" data-check-id="${item.id}" ${checked} aria-label="Incluir en consolidado">
-            <div style="min-width:0;">
-              <div style="font-weight:700;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                ${escapeHtml(item.title || 'Paquete')}
-              </div>
-              <div style="font-size:0.73rem;color:var(--text-secondary);">
-                ${escapeHtml(item.courierName)} · ${fmtNum(item.weightLb, 2)} lb · Flete ${fmtUsd(item.freightUsd)}
-              </div>
+          <input type="checkbox" class="check-box" data-check-id="${item.id}" ${checked} aria-label="Seleccionar">
+          <div style="min-width:0;">
+            <div style="font-weight:700;font-size:0.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              ${escapeHtml(item.title || 'Paquete')}
+            </div>
+            <div style="font-size:0.7rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              ${escapeHtml(item.courierName)} · ${fmtNum(item.weightLb, 2)} lb
             </div>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-            <div style="text-align:right;font-family:var(--font-mono);">
-              <div style="font-weight:800;font-size:0.92rem;">${fmtUsd(item.grandTotalUsd)}</div>
-              <div style="font-size:0.68rem;color:var(--text-muted);">Tienda ${fmtUsd(item.storeTotalUsd)}</div>
-            </div>
-            <button type="button" class="icon-btn" style="width:36px;height:36px;" data-del-id="${item.id}" aria-label="Eliminar">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2m-9 0l1 14h8l1-14"/></svg>
-            </button>
+          <div style="text-align:right;font-family:var(--font-mono);">
+            <div style="font-weight:800;font-size:0.88rem;">${fmtUsd(item.grandTotalUsd)}</div>
+            <div style="font-size:0.66rem;color:var(--text-muted);">Flete ${fmtUsd(item.freightUsd)}</div>
           </div>
+          <button type="button" class="icon-btn" style="width:32px;height:32px;" data-del-id="${item.id}" aria-label="Eliminar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2m-9 0l1 14h8l1-14"/></svg>
+          </button>
         </div>
       `;
     }).join('');
@@ -653,26 +566,26 @@
         state.selectedHistoryIds = state.selectedHistoryIds.filter(x => x !== id);
         saveHistory();
         renderSavedView();
-        showToast('Cotización eliminada');
+        showToast('Eliminado');
       });
     });
   }
 
-  function renderTariffsInputs() {
-    ['perla', 'zoom', 'custom'].forEach(cid => {
-      const t = state.tariffs[cid];
-      if (!t) return;
-      const map = {
-        airRateLb: document.getElementById(`t_${cid}_airLb`),
-        airMinUsd: document.getElementById(`t_${cid}_airMin`),
-        seaRateCf: document.getElementById(`t_${cid}_seaCf`),
-        seaMinUsd: document.getElementById(`t_${cid}_seaMin`)
-      };
-      Object.keys(map).forEach(k => {
-        if (map[k] && document.activeElement !== map[k]) {
-          map[k].value = t[k];
-        }
-      });
+  function renderTariffsEditor() {
+    document.querySelectorAll('[data-edit-courier]').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-edit-courier') === state.editingCourier);
+    });
+
+    const t = state.tariffs[state.editingCourier] || state.tariffs.perla;
+    const fields = {
+      editAirLb: t.airRateLb,
+      editAirMin: t.airMinUsd,
+      editSeaCf: t.seaRateCf,
+      editSeaMin: t.seaMinUsd
+    };
+    Object.keys(fields).forEach(id => {
+      const el = document.getElementById(id);
+      if (el && document.activeElement !== el) el.value = fields[id];
     });
   }
 
@@ -690,25 +603,20 @@
     document.querySelectorAll('.nav-item').forEach(n => {
       n.classList.toggle('active', n.getAttribute('data-tab') === tabId);
     });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const scroller = document.getElementById('appScroll');
+    if (scroller) scroller.scrollTop = 0;
   }
 
   function buildShareText() {
     const q = computeQuote(state.courier, state.modality);
-    const lines = [
-      `📦 *COTIZACIÓN ESCALA VE*`,
-      `Artículo: ${state.itemTitle || 'Importación Personal'}`,
-      `Casillero: ${q.profile.name} (${state.modality === 'air' ? 'Aéreo' : 'Marítimo'})`,
-      `Peso: ${fmtNum(q.realLb, 2)} lb (${fmtNum(q.realKg, 2)} kg) · Regla: ${q.ruleLabel}`,
-      `────────────────────`,
-      `• Compra tienda: ${fmtUsd(q.storeTotalUsd)}`,
-      `• Flete estimado: ${fmtUsd(q.freightUsd)} (${fmtBs(q.freightBsBcv)} a BCV)`,
-      `• *TOTAL ESTIMADO: ${fmtUsd(q.grandTotalUsd)}* (${fmtBs(q.grandTotalBs)})`
-    ];
-    if (q.freightSavingsUsd >= 0.35) {
-      lines.push(`• Costo efectivo pagando flete en Bs. BCV: *${fmtUsd(q.effectiveGrandTotalUsd)}*`);
-    }
-    return lines.join('\n');
+    return [
+      `📦 *COTIZACIÓN ESCALA*`,
+      `• Casillero: ${q.profile.shortName} (${state.modality === 'air' ? 'Aéreo' : 'Marítimo'})`,
+      `• Peso: ${fmtNum(q.realLb, 2)} lb (${fmtNum(q.realKg, 2)} kg)`,
+      `• Compra: ${fmtUsd(q.storeTotalUsd)}`,
+      `• Flete: ${fmtUsd(q.freightUsd)} (${q.ruleLabel})`,
+      `• *TOTAL: ${fmtUsd(q.grandTotalUsd)}* (${fmtBs(q.grandTotalBs)})`
+    ].join('\n');
   }
 
   function renderAll() {
@@ -716,41 +624,34 @@
     renderCalculator();
     renderCompareView();
     renderSavedView();
-    renderTariffsInputs();
+    renderTariffsEditor();
   }
 
-  // --- Event Bindings ---
   function initEvents() {
-    // Bottom Navigation
     document.querySelectorAll('.nav-item').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
     });
 
-    // Theme Switcher
     document.getElementById('btnThemeToggle').addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-      const next = current === 'light' ? 'dark' : 'light';
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       applyTheme(next);
-      showToast(next === 'light' ? 'Tema Titanium Daylight activado' : 'Tema Obsidian OLED activado');
     });
 
-    // Rate Mode Selector
     document.querySelectorAll('[data-rate-mode]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.rateMode = btn.getAttribute('data-rate-mode');
         renderAll();
         if (state.rateMode === 'manual') {
-          const inp = document.getElementById('activeRateInput');
+          const inp = document.getElementById('manualRateInput');
           inp.focus();
           inp.select();
         }
       });
     });
 
-    document.getElementById('activeRateInput').addEventListener('input', e => {
+    document.getElementById('manualRateInput').addEventListener('input', e => {
       const val = parseFloat(e.target.value);
       if (val > 0) {
-        state.rateMode = 'manual';
         state.rates.manual = val;
         saveRates();
         renderAll();
@@ -759,10 +660,10 @@
 
     document.getElementById('btnRefreshRate').addEventListener('click', () => syncExchangeRates(true));
 
-    // Courier & Modality
     document.querySelectorAll('[data-courier]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.courier = btn.getAttribute('data-courier');
+        state.editingCourier = state.courier;
         renderAll();
       });
     });
@@ -774,7 +675,6 @@
       });
     });
 
-    // Quick Presets
     const chipsWrap = document.getElementById('presetChips');
     chipsWrap.innerHTML = QUICK_PRESETS.map(p =>
       `<button type="button" class="chip ${p.id === state.activePreset ? 'active' : ''}" data-preset="${p.id}">${p.label}</button>`
@@ -795,18 +695,12 @@
       });
     });
 
-    // Store Price & Title
     document.getElementById('inputStorePrice').addEventListener('input', e => {
       state.activePreset = '';
       state.storePriceUsd = Math.max(0, parseFloat(e.target.value) || 0);
       renderAll();
     });
 
-    document.getElementById('inputItemTitle').addEventListener('input', e => {
-      state.itemTitle = e.target.value;
-    });
-
-    // Weight Stepper & Unit Toggle
     document.getElementById('inputWeight').addEventListener('input', e => {
       state.activePreset = '';
       const raw = Math.max(0, parseFloat(e.target.value) || 0);
@@ -833,12 +727,19 @@
       renderAll();
     });
 
-    // Dimensions Accordion
+    // Accordions
     const accBtn = document.getElementById('btnDimsAccordion');
     const accBody = document.getElementById('dimsAccordionBody');
     accBtn.addEventListener('click', () => {
       const open = accBody.classList.toggle('open');
       accBtn.setAttribute('aria-expanded', String(open));
+    });
+
+    const legBtn = document.getElementById('btnLegalAccordion');
+    const legBody = document.getElementById('legalAccordionBody');
+    legBtn.addEventListener('click', () => {
+      const open = legBody.classList.toggle('open');
+      legBtn.setAttribute('aria-expanded', String(open));
     });
 
     ['dimL', 'dimW', 'dimH'].forEach(id => {
@@ -856,7 +757,6 @@
       renderAll();
     });
 
-    // Box Quick Sizes
     document.querySelectorAll('[data-box]').forEach(b => {
       b.addEventListener('click', () => {
         const parts = b.getAttribute('data-box').split('x').map(Number);
@@ -867,7 +767,6 @@
       });
     });
 
-    // US Sales Tax & Extra Fee
     document.getElementById('selectUsTax').addEventListener('change', e => {
       state.usTaxPct = parseFloat(e.target.value) || 0;
       renderAll();
@@ -878,75 +777,84 @@
       renderAll();
     });
 
-    // Share / Copy Quote
+    // Share
     document.getElementById('btnShareQuote').addEventListener('click', async () => {
       const text = buildShareText();
       if (navigator.share) {
-        try {
-          await navigator.share({ title: 'Cotización ESCALA', text });
-          return;
-        } catch (_) {}
+        try { await navigator.share({ title: 'Cotización ESCALA', text }); return; } catch (_) {}
       }
       try {
         await navigator.clipboard.writeText(text);
-        showToast('Resumen copiado para WhatsApp');
+        showToast('Copiado para WhatsApp');
       } catch (_) {
-        showToast('No se pudo copiar automáticamente');
+        showToast('No se pudo copiar');
       }
     });
 
-    // Save Quote to History
-    document.getElementById('btnSaveQuote').addEventListener('click', () => {
+    // Clean Save Modal
+    const saveModal = document.getElementById('saveQuoteModal');
+    const saveInput = document.getElementById('inputSaveName');
+    document.getElementById('btnOpenSaveModal').addEventListener('click', () => {
+      saveInput.value = state.itemTitle || ('Paquete ' + fmtNum(state.weightLb, 1) + ' lb');
+      saveModal.classList.add('open');
+      setTimeout(() => { saveInput.focus(); saveInput.select(); }, 50);
+    });
+    document.getElementById('btnCancelSave').addEventListener('click', () => saveModal.classList.remove('open'));
+    document.getElementById('btnConfirmSave').addEventListener('click', () => {
       const q = computeQuote(state.courier, state.modality);
+      const name = (saveInput.value || 'Paquete').trim();
+      state.itemTitle = name;
       const entry = {
         id: 'q_' + Date.now(),
-        title: (state.itemTitle || 'Paquete sin nombre').trim(),
+        title: name,
         courierId: state.courier,
         courierName: q.profile.shortName + ' (' + (state.modality === 'air' ? 'Aéreo' : 'Marítimo') + ')',
         weightLb: q.realLb,
         storeTotalUsd: q.storeTotalUsd,
         freightUsd: q.freightUsd,
-        grandTotalUsd: q.grandTotalUsd,
-        createdAt: new Date().toISOString()
+        grandTotalUsd: q.grandTotalUsd
       };
       state.history.unshift(entry);
       if (state.history.length > 50) state.history.pop();
-      if (state.selectedHistoryIds.length < 10) {
-        state.selectedHistoryIds.push(entry.id);
-      }
+      if (state.selectedHistoryIds.length < 10) state.selectedHistoryIds.push(entry.id);
       saveHistory();
+      saveModal.classList.remove('open');
       renderSavedView();
-      showToast('Guardado en tu historial');
+      showToast('Guardado en historial');
     });
 
-    // Save Edited Tariffs
-    document.getElementById('btnSaveTariffs').addEventListener('click', () => {
-      ['perla', 'zoom', 'custom'].forEach(cid => {
-        state.tariffs[cid].airRateLb = Math.max(0.1, parseFloat(document.getElementById(`t_${cid}_airLb`).value) || DEFAULT_TARIFFS[cid].airRateLb);
-        state.tariffs[cid].airMinUsd = Math.max(0, parseFloat(document.getElementById(`t_${cid}_airMin`).value) || DEFAULT_TARIFFS[cid].airMinUsd);
-        state.tariffs[cid].seaRateCf = Math.max(0.1, parseFloat(document.getElementById(`t_${cid}_seaCf`).value) || DEFAULT_TARIFFS[cid].seaRateCf);
-        state.tariffs[cid].seaMinUsd = Math.max(0, parseFloat(document.getElementById(`t_${cid}_seaMin`).value) || DEFAULT_TARIFFS[cid].seaMinUsd);
+    // Single-Courier Tariff Editor
+    document.querySelectorAll('[data-edit-courier]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.editingCourier = btn.getAttribute('data-edit-courier');
+        renderTariffsEditor();
       });
+    });
+
+    document.getElementById('btnSaveTariffs').addEventListener('click', () => {
+      const cid = state.editingCourier;
+      const def = DEFAULT_TARIFFS[cid];
+      state.tariffs[cid].airRateLb = Math.max(0.1, parseFloat(document.getElementById('editAirLb').value) || def.airRateLb);
+      state.tariffs[cid].airMinUsd = Math.max(0, parseFloat(document.getElementById('editAirMin').value) || def.airMinUsd);
+      state.tariffs[cid].seaRateCf = Math.max(0.1, parseFloat(document.getElementById('editSeaCf').value) || def.seaRateCf);
+      state.tariffs[cid].seaMinUsd = Math.max(0, parseFloat(document.getElementById('editSeaMin').value) || def.seaMinUsd);
       saveTariffs();
       renderAll();
-      showToast('Tarifas personalizadas guardadas');
+      showToast('Tarifas de ' + state.tariffs[cid].shortName + ' guardadas');
     });
 
     document.getElementById('btnResetTariffs').addEventListener('click', () => {
-      state.tariffs = JSON.parse(JSON.stringify(DEFAULT_TARIFFS));
+      const cid = state.editingCourier;
+      state.tariffs[cid] = JSON.parse(JSON.stringify(DEFAULT_TARIFFS[cid]));
       saveTariffs();
       renderAll();
-      showToast('Tarifas de referencia restauradas');
+      showToast('Tarifas de ' + state.tariffs[cid].shortName + ' restauradas');
     });
 
-    // User Data Deletion Modal (Play Store Data Policy Compliance)
+    // Reset Data Modal
     const resetModal = document.getElementById('resetDataModal');
-    document.getElementById('btnOpenResetModal').addEventListener('click', () => {
-      resetModal.classList.add('open');
-    });
-    document.getElementById('btnCancelReset').addEventListener('click', () => {
-      resetModal.classList.remove('open');
-    });
+    document.getElementById('btnOpenResetModal').addEventListener('click', () => resetModal.classList.add('open'));
+    document.getElementById('btnCancelReset').addEventListener('click', () => resetModal.classList.remove('open'));
     document.getElementById('btnConfirmReset').addEventListener('click', () => {
       try {
         localStorage.removeItem(STORAGE_KEYS.RATES);
@@ -958,29 +866,23 @@
       state.selectedHistoryIds = [];
       resetModal.classList.remove('open');
       renderAll();
-      showToast('Todos los datos locales fueron eliminados');
+      showToast('Datos locales eliminados');
     });
 
-    // Offline / Online Listener
     function updateOnlineBanner() {
       const b = document.getElementById('offlineBanner');
       if (b) b.classList.toggle('active', !navigator.onLine);
     }
-    window.addEventListener('online', () => {
-      updateOnlineBanner();
-      syncExchangeRates(false);
-    });
+    window.addEventListener('online', () => { updateOnlineBanner(); syncExchangeRates(false); });
     window.addEventListener('offline', updateOnlineBanner);
     updateOnlineBanner();
 
-    // PWA Install Prompt
     const installBtn = document.getElementById('btnInstallApp');
     window.addEventListener('beforeinstallprompt', e => {
       e.preventDefault();
       state.deferredInstallPrompt = e;
       installBtn.classList.add('visible');
     });
-
     installBtn.addEventListener('click', async () => {
       if (!state.deferredInstallPrompt) return;
       state.deferredInstallPrompt.prompt();
@@ -990,7 +892,6 @@
     });
   }
 
-  // --- Boot ---
   document.addEventListener('DOMContentLoaded', () => {
     loadPersistedState();
     initEvents();
@@ -998,7 +899,14 @@
     syncExchangeRates(false);
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      });
+      navigator.serviceWorker.register('./sw.js?v=2.2').catch(() => {});
     }
   });
 })();

@@ -20,8 +20,8 @@
     "path": "./escala-upload-key.keystore",
     "alias": "escala-key"
   },
-  "appVersionName": "2.1.0",
-  "appVersionCode": 210,
+  "appVersionName": "2.2.0",
+  "appVersionCode": 220,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://arqjimenezmarcos.github.io/Escala-ve/manifest.json",

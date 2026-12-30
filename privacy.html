@@ -3,96 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Política de Privacidad y Condiciones de Uso — ESCALA</title>
+  <title>Política de Privacidad — ESCALA</title>
   <meta name="theme-color" content="#07090E">
   <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg">
   <style>
-    :root {
-      --bg: #07090E;
-      --card: #0F131C;
-      --text: #F8FAFC;
-      --muted: #94A3B8;
-      --accent: #FF5A1F;
-      --border: rgba(255,255,255,0.1);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 24px 16px 60px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      line-height: 1.65;
-    }
-    .wrap {
-      max-width: 720px;
-      margin: 0 auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 28px 22px;
-    }
-    h1 { font-size: 1.45rem; margin-top: 0; }
-    h2 { font-size: 1.05rem; color: var(--accent); margin-top: 24px; }
-    p, li { font-size: 0.92rem; color: var(--muted); }
-    strong { color: var(--text); }
-    a.back {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 700;
-      margin-bottom: 16px;
-      font-size: 0.9rem;
-    }
+    :root { --bg:#07090E; --card:#10141E; --text:#F8FAFC; --muted:#94A3B8; --accent:#FF5A1F; --border:rgba(255,255,255,0.1); }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:20px 14px 48px; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; line-height:1.6; }
+    .wrap { max-width:680px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:18px; padding:24px 20px; }
+    h1 { font-size:1.35rem; margin-top:0; }
+    h2 { font-size:1rem; color:var(--accent); margin-top:20px; }
+    p, li { font-size:0.9rem; color:var(--muted); }
+    strong { color:var(--text); }
+    a.back { display:inline-block; color:var(--accent); text-decoration:none; font-weight:700; margin-bottom:14px; font-size:0.88rem; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <a class="back" href="./index.html">← Volver a la calculadora ESCALA</a>
+    <a class="back" href="./index.html">← Volver a ESCALA</a>
     <h1>Política de Privacidad y Aviso Legal — ESCALA</h1>
     <p><strong>Última actualización:</strong> 29 de diciembre de 2026</p>
 
-    <h2>1. Información General y Alcance</h2>
-    <p>
-      <strong>ESCALA</strong> ("la Aplicación") es una herramienta calculadora de uso personal desarrollada por Marcos Jiménez para estimar costos de envío internacional (aéreo y marítimo) y conversión referencial de moneda hacia Venezuela.
-    </p>
+    <h2>1. Privacidad y Datos Locales</h2>
+    <p><strong>ESCALA no recopila, almacena en servidores propios ni comparte datos personales del usuario.</strong> No requiere registro de cuenta ni solicita permisos sensibles. Las cotizaciones guardadas y tarifas personalizadas se almacenan únicamente en la memoria local de su dispositivo (<code>localStorage</code>) y pueden eliminarse en cualquier momento desde <em>Tarifas → Borrar datos</em>.</p>
 
-    <h2>2. Recopilación y Uso de Datos Personales</h2>
-    <p>
-      <strong>ESCALA no recopila, almacena en servidores externos, vende ni comparte ningún dato personal identificable del usuario.</strong>
-    </p>
-    <ul>
-      <li><strong>Sin cuentas ni registros:</strong> No se solicita nombre, correo electrónico, número telefónico, ubicación GPS ni acceso a contactos, cámara o micrófono.</li>
-      <li><strong>Almacenamiento estrictamente local:</strong> Las cotizaciones guardadas, preferencias de tema visual y tarifas personalizadas se guardan únicamente en la memoria local de su dispositivo (<code>localStorage</code>).</li>
-      <li><strong>Eliminación inmediata por el usuario:</strong> Usted puede borrar la totalidad de sus datos guardados en cualquier momento desde la pestaña <em>Tarifas → Borrar Datos Locales</em> dentro de la Aplicación, o desinstalando la Aplicación.</li>
-    </ul>
+    <h2>2. Consultas de Red</h2>
+    <p>La aplicación consulta mediante HTTPS endpoints públicos de tasas referenciales (<code>ve.dolarapi.com</code>) sin enviar identificadores personales. Sin conexión a Internet, opera con la última tasa guardada localmente.</p>
 
-    <h2>3. Conexiones de Red y APIs Públicas</h2>
-    <p>
-      Para facilitar cálculos actualizados, el dispositivo realiza consultas de solo lectura mediante HTTPS a endpoints públicos de tasas referenciales (como <code>ve.dolarapi.com</code>). Dichas solicitudes no transmiten identificadores personales ni datos ingresados en la calculadora. Cuando el dispositivo no dispone de conexión a Internet, la Aplicación opera localmente con la última referencia almacenada o con la tasa manual introducida por el usuario.
-    </p>
+    <h2>3. Independencia y Carácter Referencial</h2>
+    <p>ESCALA es una calculadora utilitaria independiente. No posee afiliación ni representa al Banco Central de Venezuela (BCV), Perla Cargo Corp., Zoom International Services ni tiendas externas. No procesa pagos ni presta servicios financieros.</p>
 
-    <h2>4. Declaración de No Afiliación y Propiedad Intelectual</h2>
-    <p>
-      ESCALA es una aplicación utilitaria independiente. <strong>No posee vínculo comercial, societario ni representación oficial</strong> con el Banco Central de Venezuela (BCV), Perla Cargo Corp., Zoom International Services (Zoom Casillero Internacional), Amazon.com, Inc., Binance ni ninguna empresa de transporte o institución financiera. Cualquier mención a perfiles de tarifas tiene fines exclusivamente descriptivos y es 100% editable por el usuario.
-    </p>
-
-    <h2>5. Exclusión de Servicios Financieros</h2>
-    <p>
-      ESCALA es estrictamente una calculadora matemática informativa. No procesa pagos, no custodia fondos, no intermedia remesas, no comercializa criptoactivos ni otorga préstamos. Los montos finales de flete, impuestos o aduanas dependen exclusivamente de la empresa de envíos contratada por el usuario.
-    </p>
-
-    <h2>6. Privacidad de Menores</h2>
-    <p>
-      La Aplicación está orientada a un público general adulto interesado en logística y compras internacionales, y no recopila información de menores de edad.
-    </p>
-
-    <h2>7. Contacto del Desarrollador</h2>
-    <p>
-      Para consultas sobre esta Política de Privacidad o soporte técnico, puede comunicarse a través del repositorio oficial del proyecto en GitHub: <strong>https://github.com/arqjimenezmarcos/Escala-ve</strong>.
-    </p>
+    <h2>4. Contacto</h2>
+    <p>Soporte y código fuente: <strong>https://github.com/arqjimenezmarcos/Escala-ve</strong>.</p>
   </div>
 </body>
 </html>

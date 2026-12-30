@@ -1,18 +1,13 @@
-/* ==========================================================================
-   ESCALA v2.1 — Production Service Worker (Offline-First App Shell)
-   Passes Google Play Store TWA Offline & Airplane-Mode Review Checks
-   ========================================================================== */
-
-const CACHE_NAME = 'escala-shell-v2.1.0';
-const API_CACHE = 'escala-api-v2.1.0';
+const CACHE_NAME = 'escala-shell-v2.2.0';
+const API_CACHE = 'escala-api-v2.2.0';
 
 const APP_SHELL = [
   './',
   './index.html',
   './privacy.html',
   './manifest.json',
-  './css/styles.css',
-  './js/app.js',
+  './css/styles.css?v=2.2',
+  './js/app.js?v=2.2',
   './icons/favicon.svg',
   './icons/apple-touch-icon.png',
   './icons/icon-48.png',
@@ -49,8 +44,7 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(req.url);
 
-  // Network-first with cache fallback for public exchange rate APIs
-  if (url.hostname.includes('dolarapi.com') || url.hostname.includes('cromstudio.com.ve')) {
+  if (url.hostname.includes('dolarapi.com')) {
     event.respondWith(
       fetch(req)
         .then(res => {
@@ -63,7 +57,6 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Navigation requests always fall back cleanly to cached index.html offline
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
@@ -72,17 +65,14 @@ self.addEventListener('fetch', event => {
           caches.open(CACHE_NAME).then(c => c.put(req, clone));
           return res;
         })
-        .catch(() =>
-          caches.match(req).then(matched => matched || caches.match('./index.html'))
-        )
+        .catch(() => caches.match(req).then(m => m || caches.match('./index.html')))
     );
     return;
   }
 
-  // Stale-while-revalidate for static assets
   event.respondWith(
     caches.match(req).then(cached => {
-      const networkFetch = fetch(req)
+      const net = fetch(req)
         .then(res => {
           if (res && res.status === 200) {
             const clone = res.clone();
@@ -91,7 +81,7 @@ self.addEventListener('fetch', event => {
           return res;
         })
         .catch(() => cached);
-      return cached || networkFetch;
+      return cached || net;
     })
   );
 });

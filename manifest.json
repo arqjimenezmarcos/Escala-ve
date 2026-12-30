@@ -2,7 +2,7 @@
   "id": "/Escala-ve/",
   "name": "ESCALA: Calculadora Casillero",
   "short_name": "ESCALA",
-  "description": "Calcula envíos aéreos y marítimos a Venezuela en USD y Bs., compara casilleros y simula paquetes consolidados.",
+  "description": "Calcula envíos aéreos y marítimos a Venezuela en USD y Bs., compara casilleros y simula consolidados.",
   "lang": "es-VE",
   "dir": "ltr",
   "start_url": "./index.html",
@@ -64,37 +64,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "./playstore-assets/screenshot-01-calculadora-1080x1920.png",
-      "sizes": "1080x1920",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Calculadora de envíos en USD y Bs."
-    },
-    {
-      "src": "./playstore-assets/screenshot-02-comparador-1080x1920.png",
-      "sizes": "1080x1920",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Comparador automático aéreo vs marítimo"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "Nueva Cotización",
-      "short_name": "Calcular",
-      "description": "Abrir calculadora de envío",
-      "url": "./index.html",
-      "icons": [
-        {
-          "src": "./icons/icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
     }
   ]
 }

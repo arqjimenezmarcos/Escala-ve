@@ -2,9 +2,9 @@
 <html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>ESCALA — Calculadora de Casillero e Importación VE</title>
-  <meta name="description" content="Calcula costos de envíos aéreos y marítimos a Venezuela en USD y Bs., compara casilleros y simula consolidados incluso sin conexión.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>ESCALA — Calculadora de Casillero VE</title>
+  <meta name="description" content="Calcula envíos aéreos y marítimos a Venezuela en USD y Bs., compara casilleros y simula consolidados incluso sin señal.">
   <meta name="theme-color" content="#07090E">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,26 +20,30 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/styles.css?v=2.2">
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Top Header -->
+  <div class="app-viewport">
+    <!-- ZONE 1: FIXED HEADER -->
     <header class="topbar">
       <div class="brand">
-        <img src="./icons/favicon.svg" alt="ESCALA Logo" class="brand-mark" width="38" height="38">
-        <div class="brand-copy">
-          <h1 class="brand-title">ESCALA</h1>
-          <span class="brand-sub">Logística Personal · Venezuela</span>
-        </div>
+        <img src="./icons/favicon.svg" alt="ESCALA" class="brand-mark" width="34" height="34">
+        <h1 class="brand-title">ESCALA</h1>
       </div>
       <div class="topbar-actions">
         <button type="button" id="btnInstallApp" class="install-pill" aria-label="Instalar aplicación">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
           Instalar
         </button>
-        <button type="button" id="btnThemeToggle" class="icon-btn" aria-label="Cambiar tema claro u oscuro">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <button type="button" id="btnRefreshRate" class="sync-chip" aria-label="Actualizar tasa de cambio">
+          <span id="rateStatusDot" class="status-dot"></span>
+          <span id="rateSyncLabel">BCV</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>
+          </svg>
+        </button>
+        <button type="button" id="btnThemeToggle" class="icon-btn" aria-label="Cambiar tema">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
             <circle cx="12" cy="12" r="4.2"/>
             <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>
           </svg>
@@ -47,155 +51,100 @@
       </div>
     </header>
 
-    <!-- Offline Resilience Notice -->
-    <div id="offlineBanner" class="offline-banner" role="status">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>
-      </svg>
-      <span>Modo sin conexión activo · Operando con tarifas y tasas guardadas</span>
-    </div>
+    <!-- ZONE 2: SCROLLABLE MAIN WORKSPACE -->
+    <div class="app-scroll" id="appScroll">
+      <div id="offlineBanner" class="offline-banner" role="status">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>
+        </svg>
+        <span>Sin conexión · Usando tasas guardadas</span>
+      </div>
 
-    <!-- =========================================================
-         TAB 1: CALCULAR (MAIN VIEW)
-         ========================================================= -->
-    <main id="view-calc" class="tab-view active">
-      <!-- Exchange Rate Selector -->
-      <section class="card" aria-label="Tasa de cambio">
-        <div class="segmented" role="tablist">
-          <button type="button" class="seg-btn active" data-rate-mode="bcv">
-            <span>BCV Oficial</span>
-            <span class="seg-sub" id="segBcvVal">Bs. --</span>
-          </button>
-          <button type="button" class="seg-btn" data-rate-mode="paralelo">
-            <span>Referencia</span>
-            <span class="seg-sub" id="segParVal">Bs. --</span>
-          </button>
-          <button type="button" class="seg-btn" data-rate-mode="manual">
-            <span>Manual</span>
-            <span class="seg-sub">Editar Bs.</span>
-          </button>
-        </div>
-
-        <div class="rate-row">
-          <div class="rate-info">
-            <div class="rate-status">
-              <span id="rateStatusDot" class="status-dot"></span>
-              <span id="rateStatusText">Sincronizando tasa...</span>
-            </div>
-          </div>
-          <div class="rate-value-wrap">
-            <span style="font-size:0.75rem;color:var(--text-muted);font-weight:700;">Bs.</span>
-            <input type="number" id="activeRateInput" class="rate-input" step="0.01" min="0.01" inputmode="decimal" aria-label="Tasa activa en bolívares">
-            <button type="button" id="btnRefreshRate" class="refresh-btn" aria-label="Actualizar tasas">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>
-              </svg>
+      <!-- =====================================================
+           TAB 1: CALCULAR
+           ===================================================== -->
+      <main id="view-calc" class="tab-view active">
+        <!-- Clean Single Exchange Rate Bar -->
+        <section class="card" style="padding:10px;" aria-label="Tasa de cambio">
+          <div class="seg-3" role="tablist">
+            <button type="button" class="seg-btn active" data-rate-mode="bcv">
+              <span>BCV</span>
+              <span class="seg-sub" id="segBcvVal">Bs. --</span>
+            </button>
+            <button type="button" class="seg-btn" data-rate-mode="paralelo">
+              <span>Referencia</span>
+              <span class="seg-sub" id="segParVal">Bs. --</span>
+            </button>
+            <button type="button" class="seg-btn" data-rate-mode="manual">
+              <span>Manual</span>
+              <span class="seg-sub" id="segManVal">Editar</span>
             </button>
           </div>
-        </div>
-      </section>
 
-      <!-- Courier & Modality Selector -->
-      <section class="card" aria-label="Selección de casillero">
-        <div class="card-header">
-          <h2 class="card-title">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.9"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>
-            Casillero y Modalidad
-          </h2>
-          <span class="card-badge">Perfiles editables</span>
-        </div>
+          <div id="manualRateDrawer" class="manual-rate-drawer">
+            <span style="font-size:0.76rem;font-weight:600;color:var(--text-secondary);">1 USD en Bs.:</span>
+            <input type="number" id="manualRateInput" step="0.01" min="0.01" inputmode="decimal" aria-label="Tasa personalizada en bolívares">
+          </div>
+        </section>
 
-        <div class="segmented" style="margin-bottom:8px;">
-          <button type="button" class="seg-btn active" data-courier="perla">
-            <span>Perla Cargo</span>
-            <span class="seg-sub">$7.50/lb</span>
-          </button>
-          <button type="button" class="seg-btn" data-courier="zoom">
-            <span>Zoom</span>
-            <span class="seg-sub">$8.50/lb</span>
-          </button>
-          <button type="button" class="seg-btn" data-courier="custom">
-            <span>Propio</span>
-            <span class="seg-sub">$7.00/lb</span>
-          </button>
-        </div>
+        <!-- Unified Courier & Package Form -->
+        <section class="card" aria-label="Datos del envío">
+          <div class="seg-3">
+            <button type="button" class="seg-btn compact active" data-courier="perla"><span>Perla Cargo</span></button>
+            <button type="button" class="seg-btn compact" data-courier="zoom"><span>Zoom</span></button>
+            <button type="button" class="seg-btn compact" data-courier="custom"><span>Propio</span></button>
+          </div>
 
-        <div class="segmented">
-          <button type="button" class="seg-btn active" data-modality="air">
-            <span>Aéreo Express</span>
-          </button>
-          <button type="button" class="seg-btn" data-modality="sea">
-            <span>Marítimo (ft³)</span>
-          </button>
-        </div>
-      </section>
+          <div class="seg-2">
+            <button type="button" class="seg-btn compact active" data-modality="air">
+              <span id="lblModAir">Aéreo · $7.50/lb</span>
+            </button>
+            <button type="button" class="seg-btn compact" data-modality="sea">
+              <span id="lblModSea">Marítimo · $22/ft³</span>
+            </button>
+          </div>
 
-      <!-- Package Data Card -->
-      <section class="card" aria-label="Datos de compra y paquete">
-        <div class="card-header">
-          <h2 class="card-title">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.9"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
-            Datos del Paquete
-          </h2>
-          <span class="card-badge">Plantillas rápidas</span>
-        </div>
+          <div id="presetChips" class="chips-scroll" aria-label="Plantillas rápidas"></div>
 
-        <div id="presetChips" class="chips-scroll"></div>
-
-        <div class="field-grid">
-          <div>
+          <div class="field-block">
             <div class="field-label">
-              <label for="inputStorePrice">Precio de compra en tienda (USD)</label>
+              <label for="inputStorePrice">Precio en tienda</label>
             </div>
             <div class="input-box">
               <span class="input-prefix">$</span>
               <input type="number" id="inputStorePrice" step="0.01" min="0" inputmode="decimal" value="93.57">
-              <span style="font-size:0.75rem;color:var(--text-muted);font-weight:700;">USD</span>
+              <span class="input-suffix">USD</span>
             </div>
           </div>
 
-          <div>
+          <div class="field-block">
             <div class="field-label">
-              <label for="inputWeight">Peso estimado del paquete</label>
-              <span id="weightEquivLabel" style="font-family:var(--font-mono);font-size:0.73rem;">Equivale a 1.36 kg</span>
+              <label for="inputWeight">Peso del paquete</label>
+              <span id="weightEquivLabel" style="font-family:var(--font-mono);font-size:0.72rem;">1.36 kg</span>
             </div>
             <div class="stepper-row">
               <button type="button" id="btnWeightMinus" class="step-btn" aria-label="Restar peso">−</button>
-              <div class="input-box">
-                <input type="number" id="inputWeight" step="0.1" min="0.1" inputmode="decimal" value="3">
+              <div class="input-box" style="padding:0 8px;">
+                <input type="number" id="inputWeight" step="0.1" min="0.1" inputmode="decimal" value="3" style="text-align:center;">
               </div>
               <button type="button" id="btnWeightPlus" class="step-btn" aria-label="Sumar peso">+</button>
-              <button type="button" id="btnWeightUnit" class="unit-toggle" aria-label="Cambiar unidad entre libras y kilos">LB</button>
+              <button type="button" id="btnWeightUnit" class="unit-toggle" aria-label="Cambiar unidad">LB</button>
             </div>
           </div>
 
-          <div>
-            <div class="field-label">
-              <label for="inputItemTitle">Descripción (opcional, para guardar/compartir)</label>
-            </div>
-            <div class="input-box" style="height:44px;">
-              <input type="text" id="inputItemTitle" class="text-font" maxlength="60" placeholder="Ej. Mini PC Amazon">
-            </div>
-          </div>
-
-          <!-- Optional Collapsible Box Dimensions & Tax -->
+          <!-- Optional Collapsible Box Dimensions -->
           <div>
             <button type="button" id="btnDimsAccordion" class="accordion-trigger" aria-expanded="false">
-              <span style="display:inline-flex;align-items:center;gap:7px;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/></svg>
-                Medidas de caja e impuestos EE. UU. (opcional)
-              </span>
-              <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+              <span>Medidas de caja e impuestos (opcional)</span>
+              <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>
             </button>
 
             <div id="dimsAccordionBody" class="accordion-body">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-                <div style="display:flex;gap:6px;">
-                  <button type="button" class="chip" style="height:32px;" data-box="7x7x4">Pequeña 7×7×4"</button>
-                  <button type="button" class="chip" style="height:32px;" data-box="12x10x6">Mediana 12×10×6"</button>
-                  <button type="button" class="chip" style="height:32px;" data-box="18x14x10">Grande 18×14×10"</button>
-                </div>
-                <button type="button" id="btnDimUnit" class="chip active" style="height:32px;">PULG (in)</button>
+              <div class="box-presets-grid">
+                <button type="button" class="mini-pill-btn" data-box="7x7x4">Pequeña</button>
+                <button type="button" class="mini-pill-btn" data-box="12x10x6">Mediana</button>
+                <button type="button" class="mini-pill-btn" data-box="18x14x10">Grande</button>
+                <button type="button" id="btnDimUnit" class="mini-pill-btn accent">IN</button>
               </div>
 
               <div class="dims-grid">
@@ -213,242 +162,244 @@
                 </div>
               </div>
 
-              <div class="iso-stage">
-                <svg id="isoBoxSvg" width="110" height="84" viewBox="0 0 110 84" aria-hidden="true"></svg>
-                <div class="iso-metrics">
-                  <div>Peso volumétrico: <strong id="isoVolLb">1.18 lb</strong></div>
-                  <div>Volumen cúbico: <strong id="isoCubicFt">0.11 ft³</strong></div>
+              <div class="iso-strip">
+                <svg id="isoBoxSvg" width="76" height="58" viewBox="0 0 110 84" aria-hidden="true" style="flex-shrink:0;"></svg>
+                <div style="display:flex;flex-direction:column;gap:3px;text-align:right;">
+                  <div>Volumétrico: <strong id="isoVolLb">1.18 lb</strong></div>
+                  <div>Volumen: <strong id="isoCubicFt">0.11 ft³</strong></div>
                 </div>
               </div>
 
-              <div class="tariff-grid">
-                <div class="mini-field">
-                  <label for="selectUsTax">Sales Tax EE. UU.</label>
-                  <select id="selectUsTax" style="height:42px;border-radius:10px;border:1px solid var(--border-strong);background:var(--bg-input);padding:0 8px;font-weight:600;">
-                    <option value="0">0% (Exento Tax-Free)</option>
-                    <option value="7">7% (Florida Estándar)</option>
+              <div class="summary-2col">
+                <div class="tariff-cell">
+                  <label for="selectUsTax">Tax EE. UU.</label>
+                  <select id="selectUsTax" class="input-box" style="height:38px;font-size:0.78rem;font-weight:600;">
+                    <option value="0">0% Exento</option>
+                    <option value="7">7% Florida</option>
                   </select>
                 </div>
-                <div class="mini-field">
-                  <label for="inputExtraFee">Seguro / Manejo ($)</label>
-                  <input type="number" id="inputExtraFee" step="0.5" min="0" inputmode="decimal" value="0">
+                <div class="tariff-cell">
+                  <label for="inputExtraFee">Cargo extra ($)</label>
+                  <div class="input-box" style="height:38px;padding:0 8px;">
+                    <span class="input-prefix" style="font-size:0.84rem;">$</span>
+                    <input type="number" id="inputExtraFee" step="0.5" min="0" inputmode="decimal" value="0" style="font-size:0.88rem;">
+                  </div>
                 </div>
               </div>
             </div>
           </div>
+        </section>
+
+        <!-- Clean Result Hero Card -->
+        <section class="hero-result" aria-label="Total estimado">
+          <div class="hero-top">
+            <span id="heroCourierLabel" class="hero-caption">PERLA CARGO · AÉREO</span>
+            <span id="heroRulePill" class="rule-pill">Mínimo $35.00</span>
+          </div>
+
+          <div class="hero-totals">
+            <div id="heroTotalUsd" class="hero-price-usd">$128.57</div>
+            <div id="heroTotalBs" class="hero-price-bs">Bs. 122.147,93</div>
+          </div>
+
+          <div class="summary-2col">
+            <div class="summary-box">
+              <span>Compra</span>
+              <strong id="bkStore">$93.57</strong>
+              <small id="bkEta">5–8 días hábiles</small>
+            </div>
+            <div class="summary-box">
+              <span>Flete casillero</span>
+              <strong id="bkFreight">$35.00</strong>
+              <small id="bkFreightBs">Bs. 33.251,75 BCV</small>
+            </div>
+          </div>
+
+          <div id="smartTipBox" class="smart-tip">
+            <span id="smartTipText"></span>
+          </div>
+
+          <div class="cta-row">
+            <button type="button" id="btnShareQuote" class="btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+              Compartir
+            </button>
+            <button type="button" id="btnOpenSaveModal" class="btn-secondary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              Guardar
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <!-- =====================================================
+           TAB 2: COMPARAR
+           ===================================================== -->
+      <section id="view-compare" class="tab-view" aria-label="Comparar casilleros">
+        <div class="card" style="padding:11px 13px;">
+          <div class="section-head">
+            <h2 class="section-title">Comparativa de Opciones</h2>
+            <span id="compareSummaryBadge" style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent);font-weight:700;">3.00 lb</span>
+          </div>
         </div>
+        <div id="compareList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </section>
 
-      <!-- Smart Minimum Weight Utilization Tip -->
-      <div id="minCapacityBanner" class="insight-banner" style="display:none;">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-        <div id="minCapacityText"></div>
-      </div>
-
-      <!-- Final Cost Hero Card -->
-      <section class="hero-result" aria-label="Resultado total estimado">
-        <div class="hero-top">
-          <span id="heroCourierLabel" class="hero-caption">PERLA CARGO · AÉREO</span>
-          <span id="heroRulePill" class="rule-pill">Tarifa mínima aérea</span>
-        </div>
-
-        <div>
-          <div id="heroTotalUsd" class="hero-price-usd">$128.57</div>
-          <div id="heroTotalBs" class="hero-price-bs">Bs. 12.278,44 (BCV)</div>
-        </div>
-
-        <div class="breakdown-list">
-          <div class="breakdown-row">
-            <span>Compra tienda + cargos</span>
-            <strong id="bkStore">$93.57</strong>
-          </div>
-          <div class="breakdown-row">
-            <span>Flete estimado casillero</span>
-            <strong id="bkFreight">$35.00</strong>
-          </div>
-          <div class="breakdown-row">
-            <span>Flete equivalente en Bs. (BCV)</span>
-            <strong id="bkFreightBsBcv">Bs. 3.342,50</strong>
-          </div>
-          <div class="breakdown-row">
-            <span>Tiempo estimado tránsito</span>
-            <strong id="bkEta">5–8 días hábiles</strong>
+      <!-- =====================================================
+           TAB 3: GUARDADOS
+           ===================================================== -->
+      <section id="view-saved" class="tab-view" aria-label="Paquetes guardados">
+        <div class="card" style="padding:11px 13px;">
+          <div class="section-head">
+            <h2 class="section-title">Guardados y Consolidado</h2>
+            <span style="font-size:0.71rem;color:var(--text-secondary);">Marca 2+ para unir</span>
           </div>
         </div>
+        <div id="consolidatorCard" class="consolidate-card"></div>
+        <div id="savedItemsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </section>
 
-        <div id="optArbitrageBox" class="opt-box" style="display:none;">
-          <div style="font-weight:700;color:var(--text-primary);">Optimización pagando flete en Bs. (Tasa Oficial)</div>
-          <div id="optEffectiveText" style="color:var(--text-secondary);line-height:1.45;"></div>
+      <!-- =====================================================
+           TAB 4: TARIFAS (SINGLE-COURIER CLEAN 2x2 EDITOR)
+           ===================================================== -->
+      <section id="view-settings" class="tab-view" aria-label="Configurar tarifas">
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title">Tarifas por Casillero</h2>
+            <span style="font-size:0.71rem;color:var(--text-secondary);">USD</span>
+          </div>
+
+          <div class="seg-3" role="tablist">
+            <button type="button" class="seg-btn compact active" data-edit-courier="perla"><span>Perla Cargo</span></button>
+            <button type="button" class="seg-btn compact" data-edit-courier="zoom"><span>Zoom</span></button>
+            <button type="button" class="seg-btn compact" data-edit-courier="custom"><span>Propio</span></button>
+          </div>
+
+          <div class="tariff-2x2">
+            <div class="tariff-cell">
+              <label for="editAirLb">Aéreo ($ / lb)</label>
+              <div class="input-box">
+                <span class="input-prefix">$</span>
+                <input type="number" id="editAirLb" step="0.1" min="0.1" inputmode="decimal">
+              </div>
+            </div>
+            <div class="tariff-cell">
+              <label for="editAirMin">Mínimo aéreo</label>
+              <div class="input-box">
+                <span class="input-prefix">$</span>
+                <input type="number" id="editAirMin" step="1" min="0" inputmode="decimal">
+              </div>
+            </div>
+            <div class="tariff-cell">
+              <label for="editSeaCf">Marítimo ($ / ft³)</label>
+              <div class="input-box">
+                <span class="input-prefix">$</span>
+                <input type="number" id="editSeaCf" step="0.5" min="0.1" inputmode="decimal">
+              </div>
+            </div>
+            <div class="tariff-cell">
+              <label for="editSeaMin">Mínimo marítimo</label>
+              <div class="input-box">
+                <span class="input-prefix">$</span>
+                <input type="number" id="editSeaMin" step="1" min="0" inputmode="decimal">
+              </div>
+            </div>
+          </div>
+
+          <div class="cta-row" style="margin-top:2px;">
+            <button type="button" id="btnSaveTariffs" class="btn-primary">Guardar tarifas</button>
+            <button type="button" id="btnResetTariffs" class="btn-secondary">Restaurar</button>
+          </div>
         </div>
 
-        <div class="cta-grid">
-          <button type="button" id="btnShareQuote" class="btn-primary">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
-            Compartir / Copiar
+        <!-- Compact Collapsible Privacy & Data Card -->
+        <div class="card" style="padding:11px 13px;">
+          <button type="button" id="btnLegalAccordion" class="accordion-trigger" aria-expanded="false" style="border-style:solid;">
+            <span>Privacidad, aviso legal y datos</span>
+            <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>
           </button>
-          <button type="button" id="btnSaveQuote" class="btn-secondary" aria-label="Guardar en historial">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-            Guardar
-          </button>
+
+          <div id="legalAccordionBody" class="accordion-body" style="font-size:0.74rem;color:var(--text-secondary);line-height:1.45;">
+            <p style="margin:0;">
+              Calculadora independiente de estimación logística. Sin afiliación con el BCV, empresas de encomiendas ni tiendas externas. Tus datos se guardan solo en este dispositivo.
+            </p>
+            <div class="summary-2col" style="margin-top:4px;">
+              <a href="./privacy.html" class="btn-secondary" style="height:40px;font-size:0.76rem;">Privacidad</a>
+              <button type="button" id="btnOpenResetModal" class="btn-danger-outline" style="height:40px;font-size:0.76rem;">Borrar datos</button>
+            </div>
+            <div style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);text-align:center;margin-top:2px;">
+              ESCALA v2.2.0
+            </div>
+          </div>
         </div>
       </section>
-    </main>
+    </div>
 
-    <!-- =========================================================
-         TAB 2: COMPARAR (SIDE-BY-SIDE ARENA)
-         ========================================================= -->
-    <section id="view-compare" class="tab-view" aria-label="Comparador de casilleros">
-      <div class="card">
-        <h2 class="card-title" style="margin-bottom:4px;">Comparativa Automática</h2>
-        <p style="margin:0;font-size:0.79rem;color:var(--text-secondary);">
-          Ordenado de menor a mayor costo total según el peso y las medidas actuales de tu paquete.
-        </p>
-      </div>
-      <div id="compareList" style="display:flex;flex-direction:column;gap:10px;"></div>
-    </section>
-
-    <!-- =========================================================
-         TAB 3: GUARDADOS & CONSOLIDADOR
-         ========================================================= -->
-    <section id="view-saved" class="tab-view" aria-label="Historial y consolidador">
-      <div class="card">
-        <h2 class="card-title" style="margin-bottom:4px;">Paquetes Guardados y Consolidador</h2>
-        <p style="margin:0;font-size:0.79rem;color:var(--text-secondary);">
-          Marca 2 o más paquetes para calcular cuánto ahorras uniéndolos en una sola guía frente a enviarlos por separado.
-        </p>
-      </div>
-      <div id="consolidatorCard" class="consolidate-card" style="display:none;"></div>
-      <div id="savedItemsList" style="display:flex;flex-direction:column;gap:9px;"></div>
-    </section>
-
-    <!-- =========================================================
-         TAB 4: TARIFAS Y PRIVACIDAD (PLAY STORE COMPLIANCE)
-         ========================================================= -->
-    <section id="view-settings" class="tab-view" aria-label="Tarifas y aviso legal">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Calibración de Tarifas</h2>
-          <button type="button" id="btnResetTariffs" class="chip" style="height:30px;">Restaurar</button>
-        </div>
-        <p style="margin:0 0 12px 0;font-size:0.77rem;color:var(--text-secondary);">
-          Ajusta las tarifas vigentes de tu sucursal o ciudad de destino en Venezuela. Tus cambios se guardan en tu dispositivo.
-        </p>
-
-        <!-- Perla -->
-        <div style="margin-bottom:14px;">
-          <div style="font-size:0.82rem;font-weight:700;margin-bottom:7px;color:var(--accent);">Perla Cargo (Perfil Editable)</div>
-          <div class="tariff-grid">
-            <div class="mini-field"><label>Aéreo ($/lb)</label><input type="number" id="t_perla_airLb" step="0.1"></div>
-            <div class="mini-field"><label>Mínimo Aéreo ($)</label><input type="number" id="t_perla_airMin" step="1"></div>
-            <div class="mini-field"><label>Marítimo ($/ft³)</label><input type="number" id="t_perla_seaCf" step="0.5"></div>
-            <div class="mini-field"><label>Mínimo Marítimo ($)</label><input type="number" id="t_perla_seaMin" step="1"></div>
-          </div>
-        </div>
-
-        <!-- Zoom -->
-        <div style="margin-bottom:14px;">
-          <div style="font-size:0.82rem;font-weight:700;margin-bottom:7px;color:var(--accent);">Zoom Casillero (Perfil Editable)</div>
-          <div class="tariff-grid">
-            <div class="mini-field"><label>Aéreo ($/lb)</label><input type="number" id="t_zoom_airLb" step="0.1"></div>
-            <div class="mini-field"><label>Mínimo Aéreo ($)</label><input type="number" id="t_zoom_airMin" step="1"></div>
-            <div class="mini-field"><label>Marítimo ($/ft³)</label><input type="number" id="t_zoom_seaCf" step="0.5"></div>
-            <div class="mini-field"><label>Mínimo Marítimo ($)</label><input type="number" id="t_zoom_seaMin" step="1"></div>
-          </div>
-        </div>
-
-        <!-- Custom -->
-        <div style="margin-bottom:14px;">
-          <div style="font-size:0.82rem;font-weight:700;margin-bottom:7px;color:var(--accent);">Casillero Propio / Otro</div>
-          <div class="tariff-grid">
-            <div class="mini-field"><label>Aéreo ($/lb)</label><input type="number" id="t_custom_airLb" step="0.1"></div>
-            <div class="mini-field"><label>Mínimo Aéreo ($)</label><input type="number" id="t_custom_airMin" step="1"></div>
-            <div class="mini-field"><label>Marítimo ($/ft³)</label><input type="number" id="t_custom_seaCf" step="0.5"></div>
-            <div class="mini-field"><label>Mínimo Marítimo ($)</label><input type="number" id="t_custom_seaMin" step="1"></div>
-          </div>
-        </div>
-
-        <button type="button" id="btnSaveTariffs" class="btn-primary" style="width:100%;">
-          Guardar Tarifas en este Dispositivo
+    <!-- ZONE 3: PERMANENTLY DOCKED BOTTOM NAVIGATION -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <div class="bottom-nav-inner">
+        <button type="button" class="nav-item active" data-tab="calc">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/>
+          </svg>
+          <span>Calcular</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="compare">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M16 3h5v5M8 21H3v-5M21 3l-7 7M3 21l7-7"/>
+          </svg>
+          <span>Comparar</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="saved">
+          <span id="savedCountBadge" class="nav-badge">0</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>Guardados</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>
+          </svg>
+          <span>Tarifas</span>
         </button>
       </div>
-
-      <!-- Play Store Mandatory Legal, Non-Affiliation & User Data Control -->
-      <div class="card legal-box">
-        <div style="font-size:0.86rem;font-weight:700;color:var(--text-primary);">
-          Privacidad, Datos y Aviso de Independencia
-        </div>
-        <p style="margin:0;">
-          <strong>Herramienta independiente:</strong> ESCALA es una calculadora utilitaria de estimación logística personal. No pertenece, no representa ni está afiliada con el Banco Central de Venezuela (BCV), Perla Cargo Corp., Zoom International Services, Amazon ni plataformas de intercambio.
-        </p>
-        <p style="margin:0;">
-          <strong>Carácter referencial:</strong> Los montos mostrados son estimaciones matemáticas basadas en tarifas configurables por el usuario y tasas públicas de referencia. No constituye servicio financiero, billetera ni pasarela de pago.
-        </p>
-        <p style="margin:0;">
-          <strong>Privacidad local:</strong> ESCALA no solicita registro, no recopila datos personales ni comparte información con terceros. Tu historial se almacena localmente en tu dispositivo.
-        </p>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
-          <a href="./privacy.html" class="btn-secondary" style="min-height:44px;text-decoration:none;flex:1;">
-            Política de Privacidad
-          </a>
-          <button type="button" id="btnOpenResetModal" class="btn-danger-outline" style="flex:1;">
-            Borrar Datos Locales
-          </button>
-        </div>
-        <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted);text-align:center;margin-top:4px;">
-          ESCALA v2.1.0 · Edición PWA / Android TWA
-        </div>
-      </div>
-    </section>
+    </nav>
   </div>
 
-  <!-- Bottom Native Navigation -->
-  <nav class="bottom-nav" aria-label="Navegación principal">
-    <div class="bottom-nav-inner">
-      <button type="button" class="nav-item active" data-tab="calc">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
-          <rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/>
-        </svg>
-        <span>Calcular</span>
-      </button>
-      <button type="button" class="nav-item" data-tab="compare">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
-          <path d="M16 3h5v5M8 21H3v-5M21 3l-7 7M3 21l7-7"/>
-        </svg>
-        <span>Comparar</span>
-      </button>
-      <button type="button" class="nav-item" data-tab="saved">
-        <span id="savedCountBadge" class="nav-badge">0</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
-          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
-        </svg>
-        <span>Guardados</span>
-      </button>
-      <button type="button" class="nav-item" data-tab="settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
-          <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>
-        </svg>
-        <span>Tarifas</span>
-      </button>
+  <!-- Save Package Name Modal -->
+  <div id="saveQuoteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="saveModalTitle">
+    <div class="modal-sheet">
+      <div id="saveModalTitle" style="font-size:0.95rem;font-weight:700;">Guardar cotización</div>
+      <div class="field-block">
+        <label for="inputSaveName" style="font-size:0.74rem;color:var(--text-secondary);font-weight:600;">Nombre del paquete</label>
+        <div class="input-box" style="height:42px;">
+          <input type="text" id="inputSaveName" maxlength="50" placeholder="Ej. Mini PC Amazon" style="font-family:var(--font-sans);font-size:0.9rem;font-weight:600;">
+        </div>
+      </div>
+      <div class="summary-2col">
+        <button type="button" id="btnCancelSave" class="btn-secondary" style="height:42px;">Cancelar</button>
+        <button type="button" id="btnConfirmSave" class="btn-primary" style="height:42px;">Guardar</button>
+      </div>
     </div>
-  </nav>
+  </div>
 
   <!-- Reset Data Confirmation Modal -->
   <div id="resetDataModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
     <div class="modal-sheet">
-      <div id="resetModalTitle" style="font-size:1rem;font-weight:700;">¿Eliminar todos los datos locales?</div>
-      <p style="margin:0;font-size:0.82rem;color:var(--text-secondary);">
-        Se borrarán tus paquetes guardados, tasas en caché y tarifas personalizadas en este dispositivo. Esta acción no se puede deshacer.
+      <div id="resetModalTitle" style="font-size:0.95rem;font-weight:700;">¿Borrar datos guardados?</div>
+      <p style="margin:0;font-size:0.79rem;color:var(--text-secondary);">
+        Se eliminarán tus paquetes guardados y tarifas personalizadas en este dispositivo.
       </p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
-        <button type="button" id="btnCancelReset" class="btn-secondary" style="min-height:44px;">Cancelar</button>
-        <button type="button" id="btnConfirmReset" class="btn-danger-outline" style="min-height:44px;background:var(--danger);color:#FFF;border:none;">Sí, eliminar</button>
+      <div class="summary-2col">
+        <button type="button" id="btnCancelReset" class="btn-secondary" style="height:42px;">Cancelar</button>
+        <button type="button" id="btnConfirmReset" class="btn-danger-outline" style="height:42px;background:var(--danger);color:#FFF;border:none;">Borrar todo</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Feedback -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./js/app.js"></script>
+  <script src="./js/app.js?v=2.2"></script>
 </body>
 </html>
